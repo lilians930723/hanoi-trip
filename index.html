@@ -104,6 +104,7 @@ h2.sec .blob{width:30px;height:30px;flex:0 0 auto}
 .incl{margin:12px 0 0;padding:10px 14px;border:2px solid var(--ink);border-radius:var(--r-sm);background:var(--water-t);font-size:14px}
 .incl ul{margin:4px 0 0;padding-left:18px}
 
+.ncopy{font:inherit;font-size:12px;line-height:1;padding:3px 7px;margin-left:6px;border:1.5px solid var(--ink);border-radius:4px;background:var(--card);color:var(--ink);cursor:pointer;vertical-align:3px;white-space:nowrap}
 ol.tl{list-style:none;margin:20px 0 0;padding:0;position:relative}
 .alt{margin:4px 0 14px;padding:12px 14px;border:2.5px dashed var(--ink);border-radius:var(--r-mid);background:var(--paper)}
 .alt h4{margin:0 0 4px;font-size:16px;font-weight:400}
@@ -139,6 +140,7 @@ ol.tl li.move .dot{background:var(--water)}
 .rday h3 .dchip{font-size:13px;border:2px solid var(--ink);border-radius:999px;padding:0 10px;background:var(--yellow)}
 .seg{border:2.5px solid var(--ink);border-radius:var(--r-mid);padding:12px 14px;background:var(--paper);display:grid;gap:8px}
 .seg .st{font-size:16px}
+.gmap{width:100%;height:260px;border:2.5px solid var(--ink);border-radius:var(--r-mid);background:var(--paper);display:block}
 .seg .tm{font-size:13px;color:var(--muted)}
 .seg ol{margin:0;padding:0;list-style:none;display:grid;gap:4px;counter-reset:s}
 .seg li{counter-increment:s;display:grid;grid-template-columns:26px 1fr;gap:8px;align-items:start;font-size:14.5px}
@@ -297,7 +299,7 @@ footer svg{width:120px;height:auto;display:block;margin:0 auto 6px}
 <!-- ===== MAPS ===== -->
 <section id="maps" aria-labelledby="t-maps">
   <h2 class="sec" id="t-maps"><svg class="blob" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="12" fill="#A8D3E6" stroke="#3E3A39" stroke-width="3"/><path d="M10 21 l3-11 l4 6 l3-7" fill="none" stroke="#3E3A39" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="21" r="2" fill="#F2A497" stroke="#3E3A39" stroke-width="1.5"/><circle cx="20" cy="9" r="2" fill="#F2A497" stroke="#3E3A39" stroke-width="1.5"/></svg>路線地圖</h2>
-  <p class="maps-tip">每段路線按一下，就會在 Google 地圖依順序顯示所有地點和路線。打開後可以在上方切換步行、開車。手機版 Google 地圖一次最多顯示 5 個點，所以每天分成幾段。</p>
+  <p class="maps-tip">每段路線下面直接顯示 Google 地圖（可以用兩指放大縮小）；按「在 Google 地圖看路線」會打開 Google 地圖 App 導航。打開後可以在上方切換步行、開車。手機版 Google 地圖一次最多顯示 5 個點，所以每天分成幾段。</p>
   <div class="stack" id="routes"></div>
 </section>
 
@@ -498,6 +500,7 @@ const BACKUP = [
   {n:"Duong's 2",note:"越法混合料理，四道式套餐擺盤漂亮",q:"Duong's 2 Restaurant & Cooking Class Hanoi"}
 ];
 
+const vnName = pl => String(pl.q||pl.a||pl.n).split(",")[0].trim();
 const mapUrl = q => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const addrBox = (pl) => `<div class="addr"><div class="t">${esc(pl.a)}${pl.tel?`<span class="tel">☎ ${esc(pl.tel)}</span>`:""}</div>
@@ -521,13 +524,13 @@ const tabs = document.getElementById("daytabs"), panel = document.getElementById
       (it.tags||[]).forEach(t=>tags.push(`<span class="chip ${t[0]}">${esc(t[1])}</span>`));
       return `<li class="${it.k||""}${it.pick?" pick":""}"><span class="dot" aria-hidden="true"></span>
         <div class="ti"><span class="time">${esc(it.tm)}</span></div>
-        <div class="name">${esc(it.nm)}</div>
+        <div class="name">${esc(it.nm)}${pl?`<button class="ncopy" type="button" data-copy="${esc(vnName(pl))}" title="複製：${esc(vnName(pl))}" aria-label="複製越南文名稱 ${esc(vnName(pl))}">複製</button>`:""}</div>
         ${tags.length?`<div class="tags">${tags.join("")}</div>`:""}
         ${it.note?`<div class="note">${esc(it.note)}</div>`:""}
         ${it.el?`<div class="elder">長輩注意：${esc(it.el)}</div>`:""}
         ${pl?addrBox(pl):""}</li>`;
     }).join("")}</ol>
-    ${d.alt?`<div class="alt"><h4>這天的備案</h4><p class="sub">行程有空檔、或想換口味時再去</p>${d.alt.map(x=>`<div class="row"><div class="nm">${esc(x.n)}${x.tag?`<span class="chip alt-tag">${esc(x.tag)}</span>`:""}</div><div class="note">${esc(x.note)}</div>${x.a?addrBox(x):`<div style="margin-top:8px"><a class="btn map" href="${mapUrl(x.q)}" target="_blank" rel="noopener">地圖</a></div>`}</div>`).join("")}</div>`:""}
+    ${d.alt?`<div class="alt"><h4>這天的備案</h4><p class="sub">行程有空檔、或想換口味時再去</p>${d.alt.map(x=>`<div class="row"><div class="nm">${esc(x.n)}<button class="ncopy" type="button" data-copy="${esc(vnName(x))}" title="複製：${esc(vnName(x))}" aria-label="複製越南文名稱 ${esc(vnName(x))}">複製</button>${x.tag?`<span class="chip alt-tag">${esc(x.tag)}</span>`:""}</div><div class="note">${esc(x.note)}</div>${x.a?addrBox(x):`<div style="margin-top:8px"><a class="btn map" href="${mapUrl(x.q)}" target="_blank" rel="noopener">地圖</a></div>`}</div>`).join("")}</div>`:""}
     <div class="meals">早 <b>${esc(d.meals[0])}</b>｜午 <b>${esc(d.meals[1])}</b>｜晚 <b>${esc(d.meals[2])}</b><br>住 <b>${esc(d.stay)}</b></div>
   </article>`;
     }
@@ -588,10 +591,15 @@ const dirUrl = keys => {
   if(q.length>2) u += "&waypoints="+q.slice(1,-1).join("%7C");
   return u;
 };
+const embUrl = keys => {
+  const q = keys.map(k=>encodeURIComponent(P[k].q||P[k].a));
+  return "https://maps.google.com/maps?hl=zh-TW&output=embed&saddr="+q[0]+"&daddr="+q.slice(1).join("+to:");
+};
 document.getElementById("routes").innerHTML = ROUTES.map(r=>`<article class="card rday">
   <h3><span class="dchip">${esc(r.d)}</span>${esc(r.t)}</h3>
   ${r.segs.map(g=>`<div class="seg"><div><div class="st">${esc(g.st)}</div><div class="tm">${esc(g.tm)}</div></div>
     <ol>${g.s.map(k=>`<li><span>${esc(P[k].n)}<small>${esc(P[k].a)}</small></span></li>`).join("")}</ol>
+    <iframe class="gmap" src="${embUrl(g.s)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="${esc(g.st)} 路線地圖"></iframe>
     <a class="btn go" href="${dirUrl(g.s)}" target="_blank" rel="noopener">在 Google 地圖看路線</a></div>`).join("")}
 </article>`).join("");
 
@@ -642,7 +650,7 @@ document.addEventListener("click", e=>{
   const c = e.target.closest("[data-copy]");
   if(c){
     const done=()=>{ c.textContent="已複製"; setTimeout(()=>c.textContent="複製",1400); };
-    const fb=()=>{ const t=c.closest(".addr").querySelector(".t"); const r=document.createRange(); r.selectNodeContents(t); const s=getSelection(); s.removeAllRanges(); s.addRange(r); c.textContent="已選取"; setTimeout(()=>c.textContent="複製",1400); };
+    const fb=()=>{ const ta=document.createElement("textarea"); ta.value=c.dataset.copy; ta.setAttribute("readonly",""); ta.style.position="fixed"; ta.style.opacity="0"; document.body.appendChild(ta); ta.select(); let ok=false; try{ ok=document.execCommand("copy"); }catch(e){} ta.remove(); c.textContent= ok?"已複製":"請長按"; setTimeout(()=>c.textContent="複製",1400); };
     try{ navigator.clipboard.writeText(c.dataset.copy).then(done,fb); }catch(err){ fb(); }
     return;
   }
