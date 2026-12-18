@@ -33,7 +33,8 @@ a{color:inherit}
 nav.top{position:fixed;top:0;left:0;right:0;z-index:20;background:var(--paper);border-bottom:var(--line);padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px}
 nav.top ul{list-style:none;margin:0 auto;padding:0;max-width:640px;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
 nav.top ul::-webkit-scrollbar{display:none}
-nav.top li{flex:1 1 0;min-width:0}
+nav.top li{flex:1 0 auto}
+@media (max-width:430px){nav.top ul a{padding:5px 5px;font-size:14px}}
 nav.top a{display:block;text-align:center;white-space:nowrap;text-decoration:none;font-size:15px;padding:5px 11px;border:2.5px solid transparent;border-radius:999px}
 nav.top a.on{background:var(--yellow);border-color:var(--ink)}
 
@@ -132,6 +133,19 @@ ol.tl li.move .dot{background:var(--water)}
 .meals b{color:var(--ink);font-weight:400}
 
 
+/* ---------- route maps ---------- */
+.rday{padding:16px 18px;display:grid;gap:12px}
+.rday h3{font-size:19px;display:flex;align-items:center;gap:10px}
+.rday h3 .dchip{font-size:13px;border:2px solid var(--ink);border-radius:999px;padding:0 10px;background:var(--yellow)}
+.seg{border:2.5px solid var(--ink);border-radius:var(--r-mid);padding:12px 14px;background:var(--paper);display:grid;gap:8px}
+.seg .st{font-size:16px}
+.seg .tm{font-size:13px;color:var(--muted)}
+.seg ol{margin:0;padding:0;list-style:none;display:grid;gap:4px;counter-reset:s}
+.seg li{counter-increment:s;display:grid;grid-template-columns:26px 1fr;gap:8px;align-items:start;font-size:14.5px}
+.seg li::before{content:counter(s);width:24px;height:24px;border:2px solid var(--ink);border-radius:50%;background:var(--water);display:grid;place-content:center;font-size:12.5px;line-height:1}
+.seg li small{display:block;color:var(--muted);font-size:12.5px}
+.seg .go{justify-self:start;background:var(--green);font-size:15px;padding:8px 16px}
+.maps-tip{margin:8px 0 0;font-size:14px;color:var(--muted)}
 /* ---------- stays ---------- */
 .stay{padding:16px 18px;display:grid;gap:10px}
 .stay .top{display:flex;gap:12px;align-items:center}
@@ -190,7 +204,7 @@ footer svg{width:120px;height:auto;display:block;margin:0 auto 6px}
   .pass .mid svg{width:64px}
   .hero h1{font-size:26px}
   nav.top{padding-inline:8px}
-  nav.top a{padding:5px 2px;font-size:13.5px}
+  nav.top ul a{padding:5px 2px;font-size:13px}
   .gifts{grid-template-columns:1fr}
   .pass .code{font-size:28px}
 }
@@ -204,6 +218,7 @@ footer svg{width:120px;height:auto;display:block;margin:0 auto 6px}
     <li><a href="#home" data-nav="home">首頁</a></li>
     <li><a href="#flight" data-nav="flight">航班</a></li>
     <li><a href="#plan" data-nav="plan">行程</a></li>
+    <li><a href="#maps" data-nav="maps">地圖</a></li>
     <li><a href="#stay" data-nav="stay">住宿</a></li>
     <li><a href="#todo" data-nav="todo">待辦</a></li>
     <li><a href="#gifts" data-nav="gifts">伴手禮</a></li>
@@ -277,6 +292,13 @@ footer svg{width:120px;height:auto;display:block;margin:0 auto 6px}
   <h2 class="sec" id="t-plan"><svg class="blob" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="12" fill="#F6D27A" stroke="#3E3A39" stroke-width="3"/><path d="M15 9 v7 l4 3" fill="none" stroke="#3E3A39" stroke-width="2.5" stroke-linecap="round"/></svg>每日行程</h2>
   <nav class="days" aria-label="跳到某一天" id="daytabs"></nav>
   <div id="daypanel"></div>
+</section>
+
+<!-- ===== MAPS ===== -->
+<section id="maps" aria-labelledby="t-maps">
+  <h2 class="sec" id="t-maps"><svg class="blob" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="12" fill="#A8D3E6" stroke="#3E3A39" stroke-width="3"/><path d="M10 21 l3-11 l4 6 l3-7" fill="none" stroke="#3E3A39" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="21" r="2" fill="#F2A497" stroke="#3E3A39" stroke-width="1.5"/><circle cx="20" cy="9" r="2" fill="#F2A497" stroke="#3E3A39" stroke-width="1.5"/></svg>路線地圖</h2>
+  <p class="maps-tip">每段路線按一下，就會在 Google 地圖依順序顯示所有地點和路線。打開後可以在上方切換步行、開車。手機版 Google 地圖一次最多顯示 5 個點，所以每天分成幾段。</p>
+  <div class="stack" id="routes"></div>
 </section>
 
 <!-- ===== STAY ===== -->
@@ -410,31 +432,27 @@ const DAYS = [
    {tm:"18:30",nm:"晚餐 Chả Cá Thăng Long",note:"必點炒鯉魚鍋、酸菜魚湯、炸春捲。每人約 30–40 萬越南盾＋8–10% 服務費。離飯店很近",p:"chaca",k:"meal",tags:[["mi","米其林"]],go:["walk","步行 8 分"]},
    {tm:"19:45",nm:"越式洗頭 Orient Spa",note:"ORI Hairwash & Head Massage 60 分鐘：頭頸肩按摩、草本護理、洗頭加吹乾，每人 390,000 越南盾。營業到 22:00。洗完走回飯店休息",p:"orient",tags:[["book","要預約"]],go:["walk","步行"]}
   ]},
- {id:"d4",tab:"12/25",w:"週五",icon:"train",n:"DAY 4",t:"聖誕節・河內精華一日",stay:"HOTEL de LAGOM",meals:["Phở 10","The East","Bếp Prime"],
-  alt:[{"n": "Phở Gà Nguyệt", "note": "早餐備案。雞肉河粉專賣店，乾拌的比較推，雞肉建議點雞翅或雞腿", "a": "5B Phủ Doãn, Hoàn Kiếm, Hà Nội", "q": "Phở Gà Nguyệt, 5B Phủ Doãn, Hà Nội", "tag": "早餐"}, {"n": "Tầm Vị", "note": "午餐備案。米其林一星的北越家常菜，推炸蛋控肉。和 Lermalermer 在同一條 Yên Thế 街，午餐 11:00–14:30", "a": "4B P. Yên Thế, Văn Miếu, Hà Nội", "q": "Tầm Vị, 4B Yên Thế, Hà Nội", "tag": "米其林"}, {"n": "MBAKES Crepe", "note": "看完木偶戲的點心。軟式可麗餅，鹹口味附生菜。和木偶劇院在同一條 Đinh Tiên Hoàng 街，就在 Cafe Đinh 樓下", "a": "11 Đinh Tiên Hoàng, Hoàn Kiếm, Hà Nội", "q": "MBAKES Crepe, 11 Đinh Tiên Hoàng, Hà Nội", "tag": "點心"}, {"n": "Cafe Đinh", "note": "蛋咖啡、蛋可可。和木偶劇院同一條街，在 2 樓，要穿過樓下店家爬窄樓梯，長輩不方便可以跳過", "a": "13 P. Đinh Tiên Hoàng, Hoàn Kiếm, Hà Nội", "q": "Cafe Đinh, 13 Đinh Tiên Hoàng, Hà Nội", "tag": "咖啡"}, {"n": "Lộc Tài House", "note": "飯後甜點。在地越式甜湯（Chè），推珍珠豆花，其他口味比較吃不慣。和 Bếp Prime 在同一條 Hàng Điếu 街", "a": "76 Hàng Điếu, Hoàn Kiếm, Hà Nội", "q": "Lộc Tài House, 76 Hàng Điếu, Hà Nội", "tag": "甜點"}],
+ {id:"d4",tab:"12/25",w:"週五",icon:"train",n:"DAY 4",t:"聖誕節・河內精華一日",stay:"HOTEL de LAGOM",meals:["飯店","The East","Bếp Prime"],
+  alt:[{"n": "Phở Gà Nguyệt", "note": "雞肉河粉專賣店，乾拌的比較推，雞肉建議點雞翅或雞腿", "a": "5B Phủ Doãn, Hoàn Kiếm, Hà Nội", "q": "Phở Gà Nguyệt, 5B Phủ Doãn, Hà Nội", "tag": "河粉"}, {"n": "Tầm Vị", "note": "午餐備案。米其林一星的北越家常菜，推炸蛋控肉。和 Lermalermer 在同一條 Yên Thế 街，午餐 11:00–14:30", "a": "4B P. Yên Thế, Văn Miếu, Hà Nội", "q": "Tầm Vị, 4B Yên Thế, Hà Nội", "tag": "米其林"}, {"n": "MBAKES Crepe", "note": "軟式可麗餅，鹹口味附生菜。在還劍湖旁的 Đinh Tiên Hoàng 街，就在 Cafe Đinh 樓下", "a": "11 Đinh Tiên Hoàng, Hoàn Kiếm, Hà Nội", "q": "MBAKES Crepe, 11 Đinh Tiên Hoàng, Hà Nội", "tag": "點心"}, {"n": "Cafe Đinh", "note": "蛋咖啡、蛋可可。和 MBAKES 同一棟，在 2 樓，要穿過樓下店家爬窄樓梯，長輩不方便可以跳過", "a": "13 P. Đinh Tiên Hoàng, Hoàn Kiếm, Hà Nội", "q": "Cafe Đinh, 13 Đinh Tiên Hoàng, Hà Nội", "tag": "咖啡"}, {"n": "Lộc Tài House", "note": "飯後甜點。在地越式甜湯（Chè），推珍珠豆花，其他口味比較吃不慣。和 Bếp Prime 在同一條 Hàng Điếu 街", "a": "76 Hàng Điếu, Hoàn Kiếm, Hà Nội", "q": "Lộc Tài House, 76 Hàng Điếu, Hà Nội", "tag": "甜點"}],
   items:[
-   {tm:"07:30",nm:"早餐 Phở 10",note:"推 Ban nam gau 綜合牛肉河粉（約 8 萬越南盾）。長輩點全熟的",p:"pho10",k:"meal",tags:[["mi","米其林"]],go:["grab","Grab 5 分"]},
-   {tm:"08:45",nm:"火車街・Coffee 74",note:"進咖啡店坐著等車，聽店家指示",p:"c74",must:1,go:["grab","Grab 5 分"]},
+   {tm:"07:30",nm:"飯店早餐",k:"meal"},
    {tm:"09:15",nm:"看火車從眼前通過",note:"平日班次 08:45／09:15／11:45／15:20，常誤點"},
    {tm:"10:00",nm:"Xofa Café & Bistro",note:"24 小時花園咖啡廳，喝咖啡吃甜點就好，午餐留給對面的 The East",p:"xofa",k:"meal",pick:1,go:["walk","步行 5 分"]},
    {tm:"11:00",nm:"午餐 The East",note:"北越料理，推蟹肉炸春捲、河內烤肉米線、越式布丁。營業 11:00–14:30，要先訂位",p:"east",k:"meal",pick:1,tags:[["mi","米其林必比登"],["book","要訂位"]],go:["walk","步行 1 分"]},
    {tm:"12:15",nm:"回飯店午休",p:"lagom",k:"move",go:["walk","步行 5 分"]},
    {tm:"13:45",nm:"昇龍皇城散步",note:"世界文化遺產，開放 08:00–17:00，園區多為平地，慢慢逛 1 小時左右",p:"citadel",must:1,go:["grab","Grab 5 分"]},
-   {tm:"約 15:00",nm:"Lermalermer 喝蛋咖啡",note:"時間彈性：皇城逛完有空就去，坐下來喝鹽咖啡、蛋咖啡休息；時間不夠或累了就跳過。店在巷子裡，一樓有座位。15:50 前叫車去木偶劇院",p:"lerma",k:"meal",pick:1,tags:[["flex","彈性可調整"]],go:["grab","Grab 5 分"]},
-   {tm:"16:10",nm:"昇龍水上木偶戲",note:"從這裡開始往還劍湖東邊走。全程坐著看，約 50 分鐘。場次以訂票頁面為準",p:"puppet",must:1,tags:[["book","要先訂票"]],go:["grab","Grab 15 分"]},
-   {tm:"17:00",nm:"點心時間：MBAKES 可麗餅",note:"和木偶劇院同一條 Đinh Tiên Hoàng 街，看完戲直接走過去。想喝蛋咖啡可以上樓去 Cafe Đinh（要爬窄樓梯，長輩可以在樓下等）",p:"mbakes",k:"meal",tags:[["flex","彈性可調整"]],go:["walk","步行"]},
+   {tm:"約 15:00",nm:"Lermalermer 喝蛋咖啡",note:"時間彈性：皇城逛完有空就去，坐下來喝鹽咖啡、蛋咖啡休息；時間不夠或累了就跳過。店在巷子裡，一樓有座位",p:"lerma",k:"meal",pick:1,tags:[["flex","彈性可調整"]],go:["grab","Grab 5 分"]},
+   {tm:"17:00",nm:"點心時間：MBAKES 可麗餅",note:"在還劍湖旁的 Đinh Tiên Hoàng 街。想喝蛋咖啡可以上樓去 Cafe Đinh（要爬窄樓梯，長輩可以在樓下等）",p:"mbakes",k:"meal",tags:[["flex","彈性可調整"]],go:["grab","Grab 15 分"]},
    {tm:"18:00",nm:"週末夜市・還劍湖步行街",note:"12/25 是週五，剛好有開。週末夜市：週五到週日約 18:00–23:00（有些資料寫到 24:00），從 Hàng Đào 街往北一路到同春市場。還劍湖步行街：週五 19:00 開始封街。長輩累了可以先回飯店",p:"nightmkt",go:["walk","步行"]},
    {tm:"19:30",nm:"晚餐 Bếp Prime",note:"逛完夜市往西回到飯店這一區吃晚餐。推鴿肉菇類火鍋、鍋巴配主廚沾醬。聖誕夜一定要訂位（訂 19:30）",p:"bep",k:"meal",pick:1,tags:[["mi","米其林"],["book","要訂位"]],go:["grab","Grab 10 分"]},
    {tm:"21:00",nm:"伴手禮③ 飯店旁超市掃貨",note:"當天最後一站，買完直接走回飯店打包。食品類一次買齊：G7 咖啡、帶皮腰果、果乾、榴槤餅、綠豆糕、胡椒粒、燕窩飲。營業到 22:00。這間是小型超市，品項不夠的話改去 Hàng Bạc 的 WinMart（76 P. Hàng Bạc）",p:"wmlnd",k:"shop",tags:[["souv","伴手禮"]],go:["grab","Grab 5 分"]}
   ]},
- {id:"d5",tab:"12/26",w:"週六",icon:"pagoda",n:"DAY 5",t:"鎮國寺・西湖・返台",stay:"—（搭機返台）",meals:["飯店","Bún Chả Đắc Kim 或 Pizza 4P's","飛機上"],
-  alt:[{"n": "巴亭廣場・胡志明陵寢", "note": "景點備案。在飯店往鎮國寺的路上，要去的話排在鎮國寺之前。陵寢只在週二、四、六、日 08:00–11:00 開放，12/26 是週六有開。排隊太久就在廣場拍照。服裝不能露肩、不能穿短褲短裙", "a": "2 Hùng Vương, Ba Đình, Hà Nội", "q": "Lăng Chủ tịch Hồ Chí Minh, Hà Nội", "tag": "景點"}, {"n": "一柱寺（Chùa Một Cột）", "note": "景點備案。就在胡志明陵寢旁邊，可以跟陵寢一起逛，一樣排在鎮國寺之前", "a": "P. Chùa Một Cột, Đội Cấn, Ba Đình, Hà Nội", "q": "Chùa Một Cột, Hà Nội", "tag": "景點"}, {"n": "Bún chả 74 Hàng Quạt", "note": "午餐備案。老城區小巷裡的烤肉米線，只開 10:00–14:00。座位在巷子裡比較簡陋，腸胃敏感的人要小心", "a": "74 Hàng Quạt, Hoàn Kiếm, Hà Nội", "q": "Bún chả 74 Hàng Quạt, Hà Nội", "tag": "午餐"}, {"n": "Hong Hoai's Restaurant", "note": "午餐備案。推越南煎餅，店員會幫忙剪開，用米紙包生菜一起吃。炸春捲也不錯", "a": "20 Bát Đàn, Hoàn Kiếm, Hà Nội", "q": "Hong Hoai's Restaurant, 20 Bát Đàn, Hà Nội", "tel": "0915 033 556", "tag": "午餐"}],
+ {id:"d5",tab:"12/26",w:"週六",icon:"pagoda",n:"DAY 5",t:"鎮國寺・西湖・返台",stay:"—（搭機返台）",meals:["—","Bún Chả Đắc Kim 或 Pizza 4P's","飛機上"],
+  alt:[{"n": "巴亭廣場・胡志明陵寢", "note": "景點備案。在飯店往鎮國寺的路上，要去的話排在鎮國寺之前。陵寢只在週二、四、六、日 08:00–11:00 開放，12/26 是週六有開。排隊太久就在廣場拍照。服裝不能露肩、不能穿短褲短裙", "a": "2 Hùng Vương, Ba Đình, Hà Nội", "q": "Lăng Chủ tịch Hồ Chí Minh, Hà Nội", "tag": "景點"}, {"n": "一柱寺（Chùa Một Cột）", "note": "景點備案。就在胡志明陵寢旁邊，可以跟陵寢一起逛，一樣排在鎮國寺之前", "a": "P. Chùa Một Cột, Đội Cấn, Ba Đình, Hà Nội", "q": "Chùa Một Cột, Hà Nội", "tag": "景點"}, {"n": "Bún chả 74 Hàng Quạt", "note": "午餐備案。老城區小巷裡的烤肉米線，只開 10:00–14:00。座位在巷子裡比較簡陋，腸胃敏感的人要小心", "a": "74 Hàng Quạt, Hoàn Kiếm, Hà Nội", "q": "Bún chả 74 Hàng Quạt, Hà Nội", "tag": "午餐"}, {"n": "Hong Hoai's Restaurant", "note": "午餐備案。推越南煎餅，店員會幫忙剪開，用米紙包生菜一起吃。炸春捲也不錯", "a": "20 Bát Đàn, Hoàn Kiếm, Hà Nội", "q": "Hong Hoai's Restaurant, 20 Bát Đàn, Hà Nội", "tel": "0915 033 556", "tag": "午餐"}, {"n": "Kem Caramen Dương Hoa", "note": "老字號焦糖布丁，一份約 7,000 越南盾。座位是塑膠矮凳，長輩坐不慣可以外帶", "a": "29 Hàng Than, Ba Đình, Hà Nội", "q": "Kem Caramen Dương Hoa, 29 Hàng Than, Hà Nội", "tag": "甜點"}],
   items:[
-   {tm:"07:30",nm:"飯店早餐",k:"meal"},
    {tm:"09:00",nm:"退房、行李寄放飯店",note:"大行李先寄放在 LAGOM，只帶隨身包出門",p:"lagom",k:"move"},
    {tm:"09:15",nm:"鎮國寺・西湖",note:"今天第一站，先往西北到最遠的西湖，再一路往回走。河內最古老的佛寺，建在西湖小島上，寺前堤道平坦好走",p:"tranquoc",must:1,go:["grab","Grab 15 分"]},
-   {tm:"10:15",nm:"Kem Caramen Dương Hoa",note:"往老城區方向的第一站。老字號焦糖布丁，一份約 7,000 越南盾。座位是塑膠矮凳，長輩坐不慣可以外帶",p:"duonghoa",k:"meal",pick:1,go:["grab","Grab 5 分"]},
-   {tm:"10:45",nm:"外帶 Bánh Mì 25",note:"順路買，帶去機場當點心。放冷了會失去酥脆感，想吃熱的就在店裡先吃",p:"bm25",k:"meal",go:["grab","Grab 5 分"]},
+   {tm:"10:45",nm:"外帶 Bánh Mì 25",note:"順路買，帶去機場當點心。放冷了會失去酥脆感，想吃熱的就在店裡先吃",p:"bm25",k:"meal",go:["grab","Grab 10 分"]},
    {tm:"11:15",nm:"午餐 A：Bún Chả Đắc Kim",note:"河內最經典的烤肉米線，口味很兩極。約 7 萬越南盾。從 Bánh Mì 25 往南走過去",p:"dackim",k:"meal",tags:[["mi","米其林"]],go:["walk","步行 7 分"]},
    {tm:"11:15",nm:"午餐 B：Pizza 4P's",note:"長輩吃不慣越南菜時最保險。每人約 30–40 萬越南盾。在還劍湖西邊，比 A 多繞一小段",p:"pizza",k:"meal",pick:1,go:["grab","Grab 10 分"]},
    {tm:"12:30",nm:"回飯店拿行李",p:"lagom",k:"move",go:["grab","Grab 5–10 分"]},
@@ -455,7 +473,6 @@ const TODO = [
   ["t3","預約 12/22 接機車（7 人座）","前 2 週"],
   ["t8","訂位 The East（12/25 11:00 午餐）","前 2 週"],
   ["t4","訂位 Bếp Prime（12/25 19:30）","前 2 週"],
-  ["t5","訂水上木偶戲（12/25 16:10 場次）","前 2 週"],
   ["t6","12/24 check-in 時跟 LAGOM 確認 12/26 13:00–13:30 飯店機場計程車","入住時"],
   ["t9","預約 Orient Spa 火車街分店（12/24 19:45，4 人洗頭）","盡早"],
   ["t7","越南 eSIM／網卡、手機裝好 Grab","出發前"]
@@ -475,7 +492,7 @@ const GIFTS = [
 ];
 
 const BACKUP = [
-  {n:"Cafe Giảng",note:"雞蛋咖啡發源店。要走窄巷、爬樓梯，離木偶劇院走路 3 分鐘，想去可排在看戲後",q:"Cafe Giảng 39 Nguyễn Hữu Huân Hà Nội",a:"39 P. Nguyễn Hữu Huân, Hoàn Kiếm, Hà Nội"},
+  {n:"Cafe Giảng",note:"雞蛋咖啡發源店。要走窄巷、爬樓梯，在還劍湖東北邊",q:"Cafe Giảng 39 Nguyễn Hữu Huân Hà Nội",a:"39 P. Nguyễn Hữu Huân, Hoàn Kiếm, Hà Nội"},
   {n:"Bún Bò Nam Bộ",note:"牛肉米線沙拉，搬家後環境乾淨很多",q:"Bún Bò Nam Bộ Bách Phương Hàng Điếu Hà Nội"},
   {n:"Cộng Cà Phê",note:"文青風連鎖咖啡，老城區有好幾家，逛累了進去歇腳",q:"Cộng Cà Phê Hoàn Kiếm Hà Nội"},
   {n:"Duong's 2",note:"越法混合料理，四道式套餐擺盤漂亮",q:"Duong's 2 Restaurant & Cooking Class Hanoi"}
@@ -547,6 +564,37 @@ const tabs = document.getElementById("daytabs"), panel = document.getElementById
       if(i>=0) setTimeout(()=>goDay(i),60);
     })();
     
+/* ----- route maps ----- */
+const ROUTES = [
+  {d:"12/22（二）",t:"抵達河內・還劍湖",segs:[
+    {st:"機場 → 飯店 → 晚餐 → 還劍湖",tm:"16:30–21:00",s:["han","lp","tungs","ngocson"]}]},
+  {d:"12/23（三）",t:"出發搭郵輪",segs:[
+    {st:"飯店 → 寄放行李 → 歌劇院集合",tm:"07:00–08:15",s:["lp","lagom","opera"]},
+    {st:"下龍灣碼頭（郵輪接駁車會帶你去）",tm:"約 11:30",s:["opera","marina"]}]},
+  {d:"12/24（四）",t:"大教堂・古街・洗頭",segs:[
+    {st:"飯店 → 大教堂 → 巧克力 → 古街 → 晚餐",tm:"16:00–18:30",s:["lagom","cathedral","marou","hangbe","chaca"]},
+    {st:"晚餐 → 洗頭 → 回飯店",tm:"19:45–21:00",s:["chaca","orient","lagom"]}]},
+  {d:"12/25（五）",t:"河內精華一日",segs:[
+    {st:"早上：飯店 → 咖啡 → 午餐",tm:"07:30–12:15",s:["lagom","xofa","east"]},
+    {st:"下午：午休 → 皇城 → 蛋咖啡",tm:"12:15–15:30",s:["east","lagom","citadel","lerma"]},
+    {st:"傍晚到晚上：點心 → 夜市 → 晚餐 → 超市",tm:"17:00–21:30",s:["lerma","mbakes","nightmkt","bep","wmlnd"]}]},
+  {d:"12/26（六）",t:"鎮國寺・返台",segs:[
+    {st:"飯店 → 鎮國寺 → 法國麵包 → 午餐",tm:"09:00–12:15",s:["lagom","tranquoc","bm25","dackim"]},
+    {st:"午餐 → 飯店拿行李 → 機場",tm:"12:30–14:30",s:["dackim","lagom","han"]}]}
+];
+const dirUrl = keys => {
+  const q = keys.map(k=>encodeURIComponent(P[k].q||P[k].a));
+  let u = "https://www.google.com/maps/dir/?api=1&origin="+q[0]+"&destination="+q[q.length-1];
+  if(q.length>2) u += "&waypoints="+q.slice(1,-1).join("%7C");
+  return u;
+};
+document.getElementById("routes").innerHTML = ROUTES.map(r=>`<article class="card rday">
+  <h3><span class="dchip">${esc(r.d)}</span>${esc(r.t)}</h3>
+  ${r.segs.map(g=>`<div class="seg"><div><div class="st">${esc(g.st)}</div><div class="tm">${esc(g.tm)}</div></div>
+    <ol>${g.s.map(k=>`<li><span>${esc(P[k].n)}<small>${esc(P[k].a)}</small></span></li>`).join("")}</ol>
+    <a class="btn go" href="${dirUrl(g.s)}" target="_blank" rel="noopener">在 Google 地圖看路線</a></div>`).join("")}
+</article>`).join("");
+
 /* ----- stays ----- */
 document.getElementById("stays").innerHTML = STAYS.map(s=>`<article class="card stay ${s.cls}">
   <div class="top">${ICON[s.icon||"hotel"]}<div><h3>${esc(s.nm)}</h3><div class="when">${esc(s.when)}</div></div></div>
@@ -617,7 +665,7 @@ if("IntersectionObserver" in window){
   const io = new IntersectionObserver(es=>{
     es.forEach(en=>{ if(en.isIntersecting) setOn(en.target.id); });
   },{rootMargin:"-35% 0px -60% 0px"});
-  ["home","flight","plan","stay","todo","gifts"].forEach(id=>io.observe(document.getElementById(id)));
+  ["home","flight","plan","maps","stay","todo","gifts"].forEach(id=>io.observe(document.getElementById(id)));
 }
 </script>
 
