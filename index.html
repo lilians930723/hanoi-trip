@@ -80,12 +80,15 @@ h2.sec .blob{width:30px;height:30px;flex:0 0 auto}
 .pass.go{background:var(--water-t)} .pass.back{background:var(--coral-t)}
 
 /* ---------- itinerary ---------- */
-.days{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:14px}
+.days{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:14px;position:sticky;top:calc(var(--nav-h) + env(safe-area-inset-top,0px) - 6px);z-index:10;background:var(--paper);padding-block:8px}
+#daypanel{display:grid;gap:22px}
+.daycard{scroll-margin-top:calc(var(--nav-h) + env(safe-area-inset-top,0px) + 74px)}
 .days button{font:inherit;color:var(--ink);background:var(--card);border:var(--line);border-radius:var(--r-mid);padding:6px 2px 8px;display:grid;justify-items:center;gap:0;cursor:pointer;min-width:0}
 .days button svg{width:38px;height:38px}
 .days button .d{font-size:15px;line-height:1.2}
 .days button .w{font-size:12px;color:var(--muted);line-height:1.2}
-.days button[aria-selected="true"]{background:var(--yellow)}
+.days button[aria-current="true"]{background:var(--yellow)}
+.days button svg{display:none}
 .daycard{margin-top:16px;padding:18px 18px 8px}
 .dayhead{display:flex;gap:12px;align-items:center}
 .dayhead svg{width:60px;height:60px;flex:0 0 auto}
@@ -101,6 +104,13 @@ h2.sec .blob{width:30px;height:30px;flex:0 0 auto}
 .incl ul{margin:4px 0 0;padding-left:18px}
 
 ol.tl{list-style:none;margin:20px 0 0;padding:0;position:relative}
+.alt{margin:4px 0 14px;padding:12px 14px;border:2.5px dashed var(--ink);border-radius:var(--r-mid);background:var(--paper)}
+.alt h4{margin:0 0 4px;font-size:16px;font-weight:400}
+.alt .sub{font-size:13px;color:var(--muted);margin:0 0 6px}
+.alt .row{padding:10px 0;border-top:2px dashed var(--line-soft, #D9D4CF)}
+.alt .row:first-of-type{border-top:0}
+.alt .nm{font-size:16.5px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.chip.alt-tag{background:var(--green-t)}
 ol.tl::before{content:"";position:absolute;left:11px;top:6px;bottom:18px;border-left:3px dashed var(--ink)}
 ol.tl li{position:relative;padding:0 0 22px 38px}
 ol.tl li .dot{position:absolute;left:0;top:2px;width:25px;height:25px;border:3px solid var(--ink);border-radius:50%;background:var(--green)}
@@ -231,7 +241,7 @@ footer svg{width:120px;height:auto;display:block;margin:0 auto 6px}
     </g>
   </svg>
   <div class="hero-body">
-    <div class="eyebrow">HÀ NỘI · HẠ LONG · 2026</div>
+    <div class="eyebrow">HÀ NỘI · HẠ LONG · 2026　｜　行程 v2（12/18 更新）</div>
     <h1 id="t-home">河內・下龍灣<br>5 天 4 夜家族旅行</h1>
     <p>12/22（二）– 12/26（六）・4 位旅人（含 2 位長輩）</p>
     <div class="count" id="count" aria-live="polite">
@@ -265,8 +275,8 @@ footer svg{width:120px;height:auto;display:block;margin:0 auto 6px}
 <!-- ===== PLAN ===== -->
 <section id="plan" aria-labelledby="t-plan">
   <h2 class="sec" id="t-plan"><svg class="blob" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="12" fill="#F6D27A" stroke="#3E3A39" stroke-width="3"/><path d="M15 9 v7 l4 3" fill="none" stroke="#3E3A39" stroke-width="2.5" stroke-linecap="round"/></svg>每日行程</h2>
-  <div class="days" role="tablist" aria-label="選擇日期" id="daytabs"></div>
-  <div id="daypanel" role="tabpanel"></div>
+  <nav class="days" aria-label="跳到某一天" id="daytabs"></nav>
+  <div id="daypanel"></div>
 </section>
 
 <!-- ===== STAY ===== -->
@@ -324,49 +334,53 @@ const ICON = {
 };
 
 const P = {
-  tpe:{n:"桃園國際機場 第一航廈",a:"Taoyuan International Airport Terminal 1"},
-  han:{n:"河內內排國際機場 T2",a:"Sân bay Quốc tế Nội Bài, Nhà ga T2, Phù Lỗ, Sóc Sơn, Hà Nội"},
-  lp:{n:"La Passion Premium Cau Go",a:"7 P. Cầu Gỗ, Hàng Bạc, Hoàn Kiếm, Hà Nội"},
-  lagom:{n:"HOTEL de LAGOM",a:"30B-C-D Lý Nam Đế, Cửa Đông, Hoàn Kiếm, Hà Nội"},
-  tungs:{n:"Tung's Kitchen",a:"2 P. Hàng Bông, Hàng Gai, Hoàn Kiếm, Hà Nội",tel:"+84 91 623 5230"},
-  ngocson:{n:"玉山祠（Đền Ngọc Sơn）",a:"Đền Ngọc Sơn, Đinh Tiên Hoàng, Hàng Trống, Hoàn Kiếm, Hà Nội"},
-  opera:{n:"河內歌劇院（郵輪集合點）",a:"1 Tràng Tiền, Phan Chu Trinh, Hoàn Kiếm, Hà Nội"},
-  marina:{n:"Tuần Châu 國際碼頭",a:"Tuan Chau International Marina, Tuần Châu, Hạ Long, Quảng Ninh"},
-  titop:{n:"英雄島（Đảo Ti Tốp）",a:"Ti Top Island, Hạ Long, Quảng Ninh"},
-  sungsot:{n:"驚訝洞（Hang Sửng Sốt）",a:"Sung Sot Cave, Hạ Long, Quảng Ninh"},
-  cathedral:{n:"聖約瑟夫大教堂",a:"40 P. Nhà Chung, Hàng Trống, Hoàn Kiếm, Hà Nội"},
-  giang:{n:"Cafe Giảng",a:"39 P. Nguyễn Hữu Huân, Lý Thái Tổ, Hoàn Kiếm, Hà Nội"},
-  oldq:{n:"三十六古街",a:"Phố Hàng Gai, Hoàn Kiếm, Hà Nội"},
-  chaca:{n:"Chả Cá Thăng Long",a:"19–31 Đường Thành, Cửa Đông, Hoàn Kiếm, Hà Nội"},
-  pho10:{n:"Phở 10 Lý Quốc Sư",a:"10 P. Lý Quốc Sư, Hàng Trống, Hoàn Kiếm, Hà Nội"},
-  c74:{n:"Coffee 74（火車街）",a:"74 P. Phùng Hưng, Cửa Đông, Hoàn Kiếm, Hà Nội"},
-  xofa:{n:"Xofa Café & Bistro",a:"14 P. Tống Duy Tân, Hàng Bông, Hoàn Kiếm, Hà Nội",tel:"+84 24 3717 1555"},
-  citadel:{n:"昇龍皇城",a:"19C Hoàng Diệu, Ba Đình, Hà Nội"},
-  puppet:{n:"昇龍水上木偶劇院",a:"57B Đinh Tiên Hoàng, Hàng Bạc, Hoàn Kiếm, Hà Nội"},
-  bep:{n:"Bếp Prime",a:"12 P. Hàng Điếu, Cửa Đông, Hoàn Kiếm, Hà Nội",tel:"訂位 0922 615 615"},
-  walk:{n:"還劍湖步行街",a:"Hồ Hoàn Kiếm, Hoàn Kiếm, Hà Nội"},
-  mausoleum:{n:"胡志明陵寢・巴亭廣場",a:"2 Hùng Vương, Ba Đình, Hà Nội"},
-  tranquoc:{n:"鎮國寺（Chùa Trấn Quốc）",a:"Đường Thanh Niên, Yên Phụ, Tây Hồ, Hà Nội"},
-  dackim:{n:"Bún Chả Đắc Kim",a:"1 P. Hàng Mành, Hàng Gai, Hoàn Kiếm, Hà Nội",tel:"024 3828 7060"},
-  pizza:{n:"Pizza 4P's Bảo Khánh",a:"11B Ngõ Bảo Khánh, Hàng Trống, Hoàn Kiếm, Hà Nội",tel:"訂位 1900 6043"},
-  bm25:{n:"Bánh Mì 25",a:"25 P. Hàng Cá, Hàng Đào, Hoàn Kiếm, Hà Nội"},
-  orient:{n:"Orient Spa（火車街分店）",a:"36 Phùng Hưng, Hoàn Kiếm, Hà Nội",tel:"分店 +84 916 903 499｜WhatsApp +84 977 903 499"},
-  east:{n:"The East",a:"5B P. Tống Duy Tân, Hoàn Kiếm, Hà Nội",tel:"訂位 +84 96 373 37 97"},
-  lerma:{n:"Lermalermer",a:"16 Ngõ Yên Thế, Văn Miếu, Đống Đa, Hà Nội"},
-  duonghoa:{n:"Kem Caramen Dương Hoa",a:"29 Hàng Than, Ba Đình, Hà Nội"},
-  marou:{n:"Maison Marou Café Cathedral",a:"大教堂旁分店（Maison Marou Nhà Thờ, Hoàn Kiếm）",q:"Maison Marou Café Cathedral Nhà Thờ Hà Nội"},
-  marouF:{n:"Maison Marou 旗艦店",a:"91A P. Thợ Nhuộm, Hoàn Kiếm, Hà Nội"},
-  hangbe:{n:"藤編包・手工藝品街",a:"Phố Hàng Gai・Hàng Bè, Hoàn Kiếm, Hà Nội",q:"Hàng Gai Hoàn Kiếm Hà Nội"},
-  winmart:{n:"WinMart 超市 Hàng Bạc",a:"76 P. Hàng Bạc, Hoàn Kiếm, Hà Nội",q:"WinMart 76 Hàng Bạc Hà Nội"}
+  tpe:{n:"桃園國際機場 第一航廈",a:"Taoyuan International Airport Terminal 1",q:"Taoyuan International Airport Terminal 1"},
+  han:{n:"河內內排國際機場 T2",a:"Sân bay Quốc tế Nội Bài, Nhà ga T2, Phù Lỗ, Sóc Sơn, Hà Nội",q:"Nhà ga T2 Sân bay Quốc tế Nội Bài"},
+  lp:{n:"La Passion Premium Cau Go",a:"7 P. Cầu Gỗ, Hàng Bạc, Hoàn Kiếm, Hà Nội",q:"La Passion Premium Cau Go Hotel, 7 Cầu Gỗ, Hà Nội"},
+  lagom:{n:"HOTEL de LAGOM",a:"30B-C-D Lý Nam Đế, Cửa Đông, Hoàn Kiếm, Hà Nội",q:"Hotel de Lagom, 30 Lý Nam Đế, Hà Nội"},
+  tungs:{n:"Tung's Kitchen",a:"2 P. Hàng Bông, Hàng Gai, Hoàn Kiếm, Hà Nội",tel:"+84 91 623 5230",q:"Tung's Kitchen, 2 Hàng Bông, Hà Nội"},
+  ngocson:{n:"玉山祠（Đền Ngọc Sơn）",a:"Đền Ngọc Sơn, Đinh Tiên Hoàng, Hàng Trống, Hoàn Kiếm, Hà Nội",q:"Đền Ngọc Sơn, Hà Nội"},
+  opera:{n:"河內歌劇院（郵輪集合點）",a:"1 Tràng Tiền, Phan Chu Trinh, Hoàn Kiếm, Hà Nội",q:"Nhà hát Lớn Hà Nội, 1 Tràng Tiền"},
+  marina:{n:"Tuần Châu 國際碼頭",a:"Tuan Chau International Marina, Tuần Châu, Hạ Long, Quảng Ninh",q:"Cảng tàu quốc tế Tuần Châu, Hạ Long"},
+  titop:{n:"英雄島（Đảo Ti Tốp）",a:"Ti Top Island, Hạ Long, Quảng Ninh",q:"Đảo Ti Tốp, Hạ Long"},
+  sungsot:{n:"驚訝洞（Hang Sửng Sốt）",a:"Sung Sot Cave, Hạ Long, Quảng Ninh",q:"Hang Sửng Sốt, Hạ Long"},
+  cathedral:{n:"聖約瑟夫大教堂",a:"40 P. Nhà Chung, Hàng Trống, Hoàn Kiếm, Hà Nội",q:"Nhà thờ Lớn Hà Nội, 40 Nhà Chung"},
+  giang:{n:"Cafe Giảng",a:"39 P. Nguyễn Hữu Huân, Lý Thái Tổ, Hoàn Kiếm, Hà Nội",q:"Cafe Giảng, 39 Nguyễn Hữu Huân, Hà Nội"},
+  oldq:{n:"三十六古街",a:"Phố Hàng Gai, Hoàn Kiếm, Hà Nội",q:"Phố Hàng Gai, Hoàn Kiếm, Hà Nội"},
+  chaca:{n:"Chả Cá Thăng Long",a:"6B P. Đường Thành, Hoàn Kiếm, Hà Nội",q:"Chả Cá Thăng Long, 6B Đường Thành, Hà Nội"},
+  pho10:{n:"Phở 10 Lý Quốc Sư",a:"10 P. Lý Quốc Sư, Hàng Trống, Hoàn Kiếm, Hà Nội",q:"Phở 10 Lý Quốc Sư, Hà Nội"},
+  c74:{n:"Coffee 74（火車街）",a:"74 P. Phùng Hưng, Cửa Đông, Hoàn Kiếm, Hà Nội",q:"74 Phùng Hưng, Hoàn Kiếm, Hà Nội"},
+  xofa:{n:"Xofa Café & Bistro",a:"14 P. Tống Duy Tân, Hàng Bông, Hoàn Kiếm, Hà Nội",tel:"+84 24 3717 1555",q:"Xofa Café & Bistro, 14 Tống Duy Tân, Hà Nội"},
+  citadel:{n:"昇龍皇城",a:"19C Hoàng Diệu, Ba Đình, Hà Nội",q:"Hoàng thành Thăng Long, 19C Hoàng Diệu"},
+  puppet:{n:"昇龍水上木偶劇院",a:"57B Đinh Tiên Hoàng, Hàng Bạc, Hoàn Kiếm, Hà Nội",q:"Nhà hát Múa rối Thăng Long, 57B Đinh Tiên Hoàng"},
+  bep:{n:"Bếp Prime",a:"12 P. Hàng Điếu, Cửa Đông, Hoàn Kiếm, Hà Nội",tel:"訂位 0922 615 615",q:"Bếp Prime, 12 Hàng Điếu, Hà Nội"},
+  walk:{n:"還劍湖步行街",a:"Hồ Hoàn Kiếm, Hoàn Kiếm, Hà Nội",q:"Hồ Hoàn Kiếm, Hà Nội"},
+  mausoleum:{n:"胡志明陵寢・巴亭廣場",a:"2 Hùng Vương, Ba Đình, Hà Nội",q:"Lăng Chủ tịch Hồ Chí Minh, Hà Nội"},
+  tranquoc:{n:"鎮國寺（Chùa Trấn Quốc）",a:"Đường Thanh Niên, Yên Phụ, Tây Hồ, Hà Nội",q:"Chùa Trấn Quốc, Hà Nội"},
+  dackim:{n:"Bún Chả Đắc Kim",a:"1 P. Hàng Mành, Hàng Gai, Hoàn Kiếm, Hà Nội",tel:"024 3828 7060",q:"Bún Chả Đắc Kim, 1 Hàng Mành, Hà Nội"},
+  pizza:{n:"Pizza 4P's Bảo Khánh",a:"11B Ngõ Bảo Khánh, Hàng Trống, Hoàn Kiếm, Hà Nội",tel:"訂位 1900 6043",q:"Pizza 4P's Bảo Khánh, Hà Nội"},
+  bm25:{n:"Bánh Mì 25",a:"25 P. Hàng Cá, Hàng Đào, Hoàn Kiếm, Hà Nội",q:"Bánh Mì 25, 25 Hàng Cá, Hà Nội"},
+  wmlnd:{n:"WinMart+ Lý Nam Đế",a:"95 Lý Nam Đế, Hoàn Kiếm, Hà Nội",q:"WinMart+ 95 Lý Nam Đế, Hà Nội"},
+  nightmkt:{n:"週末夜市（Hàng Đào → 同春市場）",a:"Phố Hàng Đào, Hoàn Kiếm, Hà Nội",q:"Chợ đêm phố cổ Hà Nội, Hàng Đào"},
+  orient:{n:"Orient Spa（火車街分店）",a:"36 Phùng Hưng, Hoàn Kiếm, Hà Nội",tel:"分店 +84 916 903 499｜WhatsApp +84 977 903 499",q:"Orient Spa, 36 Phùng Hưng, Hà Nội"},
+  east:{n:"The East",a:"5B P. Tống Duy Tân, Hoàn Kiếm, Hà Nội",tel:"訂位 +84 96 373 37 97",q:"The East, 5B Tống Duy Tân, Hà Nội"},
+  lerma:{n:"Lermalermer",a:"16 Ngõ Yên Thế, Văn Miếu, Đống Đa, Hà Nội",q:"Lermalermer, Ngõ Yên Thế, Hà Nội"},
+  duonghoa:{n:"Kem Caramen Dương Hoa",a:"29 Hàng Than, Ba Đình, Hà Nội",q:"Kem Caramen Dương Hoa, 29 Hàng Than, Hà Nội"},
+  marou:{n:"Maison Marou Café Nhà Thờ",a:"20 P. Nhà Thờ, Hàng Trống, Hoàn Kiếm, Hà Nội",q:"Maison Marou Café Nha Tho, 20 Nhà Thờ, Hà Nội"},
+  marouF:{n:"Maison Marou 旗艦店",a:"91A P. Thợ Nhuộm, Hoàn Kiếm, Hà Nội",q:"Maison Marou Flagship, 91A Thợ Nhuộm, Hà Nội"},
+  hangbe:{n:"藤編包・手工藝品街",a:"Phố Hàng Gai, Hoàn Kiếm, Hà Nội",q:"Phố Hàng Gai, Hoàn Kiếm, Hà Nội"},
+  winmart:{n:"WinMart 超市 Hàng Bạc",a:"76 P. Hàng Bạc, Hoàn Kiếm, Hà Nội",q:"WinMart 76 Hàng Bạc, Hà Nội"}
 };
+P.mbakes={n:"MBAKES Crepe",a:"11 Đinh Tiên Hoàng, Hoàn Kiếm, Hà Nội",q:"MBAKES Crepe, 11 Đinh Tiên Hoàng, Hà Nội"};
 
 const DAYS = [
  {id:"d1",tab:"12/22",w:"週二",icon:"plane",n:"DAY 1",t:"抵達河內・還劍湖夜景",stay:"La Passion Premium Cau Go",meals:["—","—","Tung's Kitchen"],
+  alt:[{"n": "Phúc Long 福隆茶", "note": "越南連鎖奶茶，茶味比較重。分店很多，用地圖找最近的一家", "q": "Phúc Long Hoàn Kiếm Hà Nội", "tag": "飲料"}],
   items:[
    {tm:"11:30",nm:"桃園機場 T1 集合、報到",p:"tpe",k:"move"},
    {tm:"14:10",nm:"CI793 起飛",note:"飛行約 3 小時 20 分",k:"move",go:["plane","飛機"]},
    {tm:"16:30",nm:"抵達內排機場 T2",note:"入境、領行李後搭預約好的接機車進市區",p:"han",k:"move",go:["car","接機車 45–60 分"]},
-   {tm:"18:30",nm:"入住 La Passion Premium Cau Go",p:"lp"},
+   {tm:"18:30",nm:"入住 La Passion Premium Cau Go",p:"lp",el:"Check-in 時跟櫃台確認：① 12/23 早餐最早幾點可以用餐？② 早餐可以外帶嗎？（12/23 要 07:00 退房、趕 08:15 集合）"},
    {tm:"19:00",nm:"晚餐 Tung's Kitchen",note:"服務人員會教怎麼點、怎麼吃。推越式煎餅、牛肉春捲、招牌米卷。每人約 25–30 萬越南盾",p:"tungs",k:"meal",go:["walk","步行 8 分"]},
    {tm:"20:30",nm:"還劍湖・玉山祠紅橋夜景",note:"湖邊平坦好走，有聖誕燈飾。散步完早點休息",p:"ngocson",must:1,go:["walk","步行 5 分"]}
   ]},
@@ -374,21 +388,22 @@ const DAYS = [
   shots:[{k:"voucher",c:"郵輪憑證：勝利之星 2天1夜・豪華海景艙・4 位成人"},{k:"meet",c:"集合點：河內歌劇院"},{k:"plan",c:"郵輪第 2 天行程"}],
   incl:true,
   items:[
-   {tm:"06:30",nm:"飯店早餐",note:"先問飯店早餐幾點開始供應",k:"meal"},
+   {tm:"06:30",nm:"飯店早餐",note:"時間跟是否外帶，照前一晚 check-in 時問到的為準",k:"meal"},
    {tm:"07:00",nm:"退房，大行李送到 LAGOM 寄放",note:"已跟 LAGOM 說好寄放，只帶過夜小包上船。老城區早上車多，提早出門",p:"lagom",k:"move",go:["grab","Grab 7 人座"]},
-   {tm:"約 08:00",nm:"河內歌劇院集合",note:"搭郵輪接駁車出發，正確時間以 Klook 通知為準",p:"opera",tags:[["book","護照必帶"]],go:["grab","Grab 10 分"]},
+   {tm:"08:15",nm:"河內歌劇院集合",note:"08:15 集合，搭郵輪接駁車出發。建議提早 10 分鐘到",p:"opera",tags:[["book","護照必帶"]],go:["grab","Grab 10 分"]},
    {tm:"約 11:30",nm:"抵達碼頭、登船遊灣",note:"辦理入住、喝迎賓飲料，船上午餐邊吃邊看群島",p:"marina",must:1,go:["car","接駁車 2.5 小時"]},
    {tm:"下午",nm:"登英雄島 Ti Top",p:"titop",go:["boat","接駁小船"],el:"登頂約 400 多階，又陡又窄。長輩建議留在山腳沙灘休息拍照"},
    {tm:"傍晚",nm:"甲板看夕陽",go:["boat","回郵輪"]},
    {tm:"晚上",nm:"船上晚餐",note:"之後有遊戲、夜釣小管（自由參加）、卡拉 OK",k:"meal"}
   ]},
  {id:"d3",tab:"12/24",w:"週四",icon:"church",n:"DAY 3",t:"驚訝洞・回河內・平安夜",stay:"HOTEL de LAGOM",meals:["郵輪","郵輪早午餐","Chả Cá Thăng Long"],
+  alt:[{"n": "Cộng Cà Phê（大教堂店）", "note": "就在大教堂旁，看完教堂可以坐下來喝杯奶茶或咖啡，歇腳休息", "q": "Cộng Cà Phê Nhà Thờ Hà Nội", "tag": "咖啡"}, {"n": "Hanoi Garden Restaurant", "note": "晚餐備案。米其林推薦，環境乾淨、有庭院座位。推炸春捲、烤蝦、烤鴨配炸饅頭。地址在 Hàng Mành，和三十六古街購物的 Hàng Gai 同一區。午餐 11:00–14:00，晚餐 17:00–22:00", "a": "36 P. Hàng Mành, Hàng Gai, Hoàn Kiếm, Hà Nội", "q": "Hanoi Garden Restaurant, 36 Hàng Mành, Hà Nội", "tag": "米其林"}],
   items:[
    {tm:"清晨",nm:"甲板看日出、晨間太極",note:"之後船上輕早餐"},
    {tm:"上午",nm:"驚訝洞 Sung Sot Cave",p:"sungsot",must:1,go:["boat","接駁小船"],el:"約 200 階才到洞口，洞內地面不平。不想爬就留在船上"},
    {tm:"10:30",nm:"回船退房"},
    {tm:"11:00",nm:"返航・船上早午餐",k:"meal",go:["boat","郵輪"]},
-   {tm:"約 14:00–15:00",nm:"回到河內，入住 HOTEL de LAGOM",note:"拿回寄放的行李，先回房休息",p:"lagom",go:["car","接駁車 2.5 小時"]},
+   {tm:"15:00",nm:"回到河內，入住 HOTEL de LAGOM",note:"拿回寄放的行李，先回房休息一小時",p:"lagom",go:["car","接駁車 2.5 小時"],el:"Check-in 時跟櫃台確認：12/26 飯店機場計程車 13:00–13:30 出發（時間、人數 4 人加行李、費用）"},
    {tm:"16:00",nm:"聖約瑟夫大教堂",note:"看聖誕布置。開放 08:00–11:00、14:00–17:00，免費。趁傍晚人潮前去",p:"cathedral",must:1,go:["grab","Grab 8 分"]},
    {tm:"16:40",nm:"伴手禮① Maison Marou 巧克力",note:"就在大教堂旁，越南在地精品巧克力，包裝漂亮適合送人",p:"marou",k:"shop",tags:[["souv","伴手禮"]],go:["walk","步行 1 分"]},
    {tm:"17:10",nm:"伴手禮② 三十六古街",note:"藤編包、藤編貝殼托盤。藤編包台幣不到 300 元，可以多比幾家。一路往西逛回飯店方向，不走回頭路",p:"hangbe",k:"shop",tags:[["souv","伴手禮"]],go:["walk","步行 8 分"]},
@@ -396,6 +411,7 @@ const DAYS = [
    {tm:"19:45",nm:"越式洗頭 Orient Spa",note:"ORI Hairwash & Head Massage 60 分鐘：頭頸肩按摩、草本護理、洗頭加吹乾，每人 390,000 越南盾。營業到 22:00。洗完走回飯店休息",p:"orient",tags:[["book","要預約"]],go:["walk","步行"]}
   ]},
  {id:"d4",tab:"12/25",w:"週五",icon:"train",n:"DAY 4",t:"聖誕節・河內精華一日",stay:"HOTEL de LAGOM",meals:["Phở 10","The East","Bếp Prime"],
+  alt:[{"n": "Phở Gà Nguyệt", "note": "早餐備案。雞肉河粉專賣店，乾拌的比較推，雞肉建議點雞翅或雞腿", "a": "5B Phủ Doãn, Hoàn Kiếm, Hà Nội", "q": "Phở Gà Nguyệt, 5B Phủ Doãn, Hà Nội", "tag": "早餐"}, {"n": "Tầm Vị", "note": "午餐備案。米其林一星的北越家常菜，推炸蛋控肉。和 Lermalermer 在同一條 Yên Thế 街，午餐 11:00–14:30", "a": "4B P. Yên Thế, Văn Miếu, Hà Nội", "q": "Tầm Vị, 4B Yên Thế, Hà Nội", "tag": "米其林"}, {"n": "MBAKES Crepe", "note": "看完木偶戲的點心。軟式可麗餅，鹹口味附生菜。和木偶劇院在同一條 Đinh Tiên Hoàng 街，就在 Cafe Đinh 樓下", "a": "11 Đinh Tiên Hoàng, Hoàn Kiếm, Hà Nội", "q": "MBAKES Crepe, 11 Đinh Tiên Hoàng, Hà Nội", "tag": "點心"}, {"n": "Cafe Đinh", "note": "蛋咖啡、蛋可可。和木偶劇院同一條街，在 2 樓，要穿過樓下店家爬窄樓梯，長輩不方便可以跳過", "a": "13 P. Đinh Tiên Hoàng, Hoàn Kiếm, Hà Nội", "q": "Cafe Đinh, 13 Đinh Tiên Hoàng, Hà Nội", "tag": "咖啡"}, {"n": "Lộc Tài House", "note": "飯後甜點。在地越式甜湯（Chè），推珍珠豆花，其他口味比較吃不慣。和 Bếp Prime 在同一條 Hàng Điếu 街", "a": "76 Hàng Điếu, Hoàn Kiếm, Hà Nội", "q": "Lộc Tài House, 76 Hàng Điếu, Hà Nội", "tag": "甜點"}],
   items:[
    {tm:"07:30",nm:"早餐 Phở 10",note:"推 Ban nam gau 綜合牛肉河粉（約 8 萬越南盾）。長輩點全熟的",p:"pho10",k:"meal",tags:[["mi","米其林"]],go:["grab","Grab 5 分"]},
    {tm:"08:45",nm:"火車街・Coffee 74",note:"進咖啡店坐著等車，聽店家指示",p:"c74",must:1,go:["grab","Grab 5 分"]},
@@ -403,24 +419,26 @@ const DAYS = [
    {tm:"10:00",nm:"Xofa Café & Bistro",note:"24 小時花園咖啡廳，喝咖啡吃甜點就好，午餐留給對面的 The East",p:"xofa",k:"meal",pick:1,go:["walk","步行 5 分"]},
    {tm:"11:00",nm:"午餐 The East",note:"北越料理，推蟹肉炸春捲、河內烤肉米線、越式布丁。營業 11:00–14:30，要先訂位",p:"east",k:"meal",pick:1,tags:[["mi","米其林必比登"],["book","要訂位"]],go:["walk","步行 1 分"]},
    {tm:"12:15",nm:"回飯店午休",p:"lagom",k:"move",go:["walk","步行 5 分"]},
-   {tm:"13:45",nm:"Lermalermer",note:"文青咖啡廳，必喝鹽咖啡、蛋咖啡。店在巷子裡，一樓有座位",p:"lerma",k:"meal",pick:1,go:["grab","Grab 5 分"]},
-   {tm:"14:35",nm:"昇龍皇城",note:"世界文化遺產，開放 08:00–17:00。園區多為平地，逛 1 小時",p:"citadel",must:1,go:["grab","Grab 5 分"]},
-   {tm:"16:10",nm:"昇龍水上木偶戲",note:"全程坐著看，約 50 分鐘。場次以訂票頁面為準",p:"puppet",must:1,tags:[["book","要先訂票"]],go:["grab","Grab 15 分"]},
-   {tm:"17:10",nm:"伴手禮③ WinMart 超市掃貨",note:"一次買齊食品類：G7 咖啡、帶皮腰果、果乾、榴槤餅、綠豆糕、胡椒粒、燕窩飲",p:"winmart",k:"shop",tags:[["souv","伴手禮"]],go:["walk","步行 5 分"]},
-   {tm:"18:15",nm:"晚餐 Bếp Prime",note:"推鴿肉菇類火鍋、鍋巴配主廚沾醬。聖誕夜一定要訂位。吃完走 3 分鐘回飯店",p:"bep",k:"meal",pick:1,tags:[["mi","米其林"],["book","要訂位"]],go:["grab","Grab 10 分"]},
-   {tm:"20:00",nm:"還劍湖步行街・夜市",note:"週五晚上才有。長輩先回飯店休息，有體力的人再去",p:"walk",go:["grab","Grab 10 分"]}
+   {tm:"13:45",nm:"昇龍皇城散步",note:"世界文化遺產，開放 08:00–17:00，園區多為平地，慢慢逛 1 小時左右",p:"citadel",must:1,go:["grab","Grab 5 分"]},
+   {tm:"約 15:00",nm:"Lermalermer 喝蛋咖啡",note:"時間彈性：皇城逛完有空就去，坐下來喝鹽咖啡、蛋咖啡休息；時間不夠或累了就跳過。店在巷子裡，一樓有座位。15:50 前叫車去木偶劇院",p:"lerma",k:"meal",pick:1,tags:[["flex","彈性可調整"]],go:["grab","Grab 5 分"]},
+   {tm:"16:10",nm:"昇龍水上木偶戲",note:"從這裡開始往還劍湖東邊走。全程坐著看，約 50 分鐘。場次以訂票頁面為準",p:"puppet",must:1,tags:[["book","要先訂票"]],go:["grab","Grab 15 分"]},
+   {tm:"17:00",nm:"點心時間：MBAKES 可麗餅",note:"和木偶劇院同一條 Đinh Tiên Hoàng 街，看完戲直接走過去。想喝蛋咖啡可以上樓去 Cafe Đinh（要爬窄樓梯，長輩可以在樓下等）",p:"mbakes",k:"meal",tags:[["flex","彈性可調整"]],go:["walk","步行"]},
+   {tm:"18:00",nm:"週末夜市・還劍湖步行街",note:"12/25 是週五，剛好有開。週末夜市：週五到週日約 18:00–23:00（有些資料寫到 24:00），從 Hàng Đào 街往北一路到同春市場。還劍湖步行街：週五 19:00 開始封街。長輩累了可以先回飯店",p:"nightmkt",go:["walk","步行"]},
+   {tm:"19:30",nm:"晚餐 Bếp Prime",note:"逛完夜市往西回到飯店這一區吃晚餐。推鴿肉菇類火鍋、鍋巴配主廚沾醬。聖誕夜一定要訂位（訂 19:30）",p:"bep",k:"meal",pick:1,tags:[["mi","米其林"],["book","要訂位"]],go:["grab","Grab 10 分"]},
+   {tm:"21:00",nm:"伴手禮③ 飯店旁超市掃貨",note:"當天最後一站，買完直接走回飯店打包。食品類一次買齊：G7 咖啡、帶皮腰果、果乾、榴槤餅、綠豆糕、胡椒粒、燕窩飲。營業到 22:00。這間是小型超市，品項不夠的話改去 Hàng Bạc 的 WinMart（76 P. Hàng Bạc）",p:"wmlnd",k:"shop",tags:[["souv","伴手禮"]],go:["grab","Grab 5 分"]}
   ]},
- {id:"d5",tab:"12/26",w:"週六",icon:"pagoda",n:"DAY 5",t:"巴亭廣場・鎮國寺・返台",stay:"—（搭機返台）",meals:["飯店","Bún Chả Đắc Kim 或 Pizza 4P's","飛機上"],
+ {id:"d5",tab:"12/26",w:"週六",icon:"pagoda",n:"DAY 5",t:"鎮國寺・西湖・返台",stay:"—（搭機返台）",meals:["飯店","Bún Chả Đắc Kim 或 Pizza 4P's","飛機上"],
+  alt:[{"n": "巴亭廣場・胡志明陵寢", "note": "景點備案。在飯店往鎮國寺的路上，要去的話排在鎮國寺之前。陵寢只在週二、四、六、日 08:00–11:00 開放，12/26 是週六有開。排隊太久就在廣場拍照。服裝不能露肩、不能穿短褲短裙", "a": "2 Hùng Vương, Ba Đình, Hà Nội", "q": "Lăng Chủ tịch Hồ Chí Minh, Hà Nội", "tag": "景點"}, {"n": "一柱寺（Chùa Một Cột）", "note": "景點備案。就在胡志明陵寢旁邊，可以跟陵寢一起逛，一樣排在鎮國寺之前", "a": "P. Chùa Một Cột, Đội Cấn, Ba Đình, Hà Nội", "q": "Chùa Một Cột, Hà Nội", "tag": "景點"}, {"n": "Bún chả 74 Hàng Quạt", "note": "午餐備案。老城區小巷裡的烤肉米線，只開 10:00–14:00。座位在巷子裡比較簡陋，腸胃敏感的人要小心", "a": "74 Hàng Quạt, Hoàn Kiếm, Hà Nội", "q": "Bún chả 74 Hàng Quạt, Hà Nội", "tag": "午餐"}, {"n": "Hong Hoai's Restaurant", "note": "午餐備案。推越南煎餅，店員會幫忙剪開，用米紙包生菜一起吃。炸春捲也不錯", "a": "20 Bát Đàn, Hoàn Kiếm, Hà Nội", "q": "Hong Hoai's Restaurant, 20 Bát Đàn, Hà Nội", "tel": "0915 033 556", "tag": "午餐"}],
   items:[
-   {tm:"07:00",nm:"飯店早餐",k:"meal"},
-   {tm:"07:30",nm:"巴亭廣場・胡志明陵寢",note:"陵寢只在週二、四、六、日 08:00–11:00 開放，這趟只有今天能去。排隊太久就在廣場拍照",p:"mausoleum",must:1,go:["grab","Grab 10 分"],el:"服裝不能露肩、不能穿短褲短裙"},
-   {tm:"09:30",nm:"鎮國寺・西湖",note:"河內最古老的佛寺，建在西湖小島上，寺前堤道平坦好走",p:"tranquoc",must:1,go:["grab","Grab 5 分"]},
-   {tm:"10:15",nm:"Kem Caramen Dương Hoa",note:"老字號焦糖布丁，一份約 7,000 越南盾。座位是塑膠矮凳，長輩坐不慣可以外帶",p:"duonghoa",k:"meal",pick:1,go:["grab","Grab 5 分"]},
-   {tm:"11:00",nm:"回飯店，12:00 退房、寄放行李",p:"lagom",k:"move",go:["grab","Grab 10 分"]},
-   {tm:"12:00",nm:"午餐 A：Bún Chả Đắc Kim",note:"河內最經典的烤肉米線，口味很兩極。約 7 萬越南盾",p:"dackim",k:"meal",tags:[["mi","米其林"]],go:["walk","步行 6 分"]},
-   {tm:"12:00",nm:"午餐 B：Pizza 4P's",note:"長輩吃不慣越南菜時最保險。每人約 30–40 萬越南盾",p:"pizza",k:"meal",pick:1,go:["grab","Grab 5 分"]},
-   {tm:"午餐時",nm:"外帶 Bánh Mì 25",note:"現烤法國麵包，帶去機場當點心。派一個人去買或用 Grab 外送到飯店",p:"bm25",k:"meal",go:["grab","Grab 外送"]},
-   {tm:"14:00",nm:"搭飯店送機車出發",note:"週六下午車多，預留時間",p:"han",k:"move",go:["car","送機車 60 分"]},
+   {tm:"07:30",nm:"飯店早餐",k:"meal"},
+   {tm:"09:00",nm:"退房、行李寄放飯店",note:"大行李先寄放在 LAGOM，只帶隨身包出門",p:"lagom",k:"move"},
+   {tm:"09:15",nm:"鎮國寺・西湖",note:"今天第一站，先往西北到最遠的西湖，再一路往回走。河內最古老的佛寺，建在西湖小島上，寺前堤道平坦好走",p:"tranquoc",must:1,go:["grab","Grab 15 分"]},
+   {tm:"10:15",nm:"Kem Caramen Dương Hoa",note:"往老城區方向的第一站。老字號焦糖布丁，一份約 7,000 越南盾。座位是塑膠矮凳，長輩坐不慣可以外帶",p:"duonghoa",k:"meal",pick:1,go:["grab","Grab 5 分"]},
+   {tm:"10:45",nm:"外帶 Bánh Mì 25",note:"順路買，帶去機場當點心。放冷了會失去酥脆感，想吃熱的就在店裡先吃",p:"bm25",k:"meal",go:["grab","Grab 5 分"]},
+   {tm:"11:15",nm:"午餐 A：Bún Chả Đắc Kim",note:"河內最經典的烤肉米線，口味很兩極。約 7 萬越南盾。從 Bánh Mì 25 往南走過去",p:"dackim",k:"meal",tags:[["mi","米其林"]],go:["walk","步行 7 分"]},
+   {tm:"11:15",nm:"午餐 B：Pizza 4P's",note:"長輩吃不慣越南菜時最保險。每人約 30–40 萬越南盾。在還劍湖西邊，比 A 多繞一小段",p:"pizza",k:"meal",pick:1,go:["grab","Grab 10 分"]},
+   {tm:"12:30",nm:"回飯店拿行李",p:"lagom",k:"move",go:["grab","Grab 5–10 分"]},
+   {tm:"13:00–13:30",nm:"搭飯店機場計程車出發",note:"週六下午車多，預留時間",p:"han",k:"move",go:["car","機場計程車 60 分"],el:"機場計程車要在 12/24 check-in 時跟 LAGOM 櫃台再確認一次"},
    {tm:"17:30",nm:"CI794 起飛，21:10 抵達桃園 T1",k:"move",go:["plane","飛機"]}
   ]}
 ];
@@ -428,7 +446,7 @@ const DAYS = [
 const STAYS = [
   {cls:"a",nm:"La Passion Premium Cau Go",when:"12/22（二）一晚・2 間房・可免費取消",p:"lp",shot:"lapassion",note:"在還劍湖北側，走到湖邊只要幾分鐘。12/23 早上大行李寄放到 LAGOM。"},
   {cls:"b",nm:"勝利之星 Victory Star 郵輪",when:"12/23（三）一晚・豪華海景艙・4 位成人",p:"opera",note:"集合點是河內歌劇院。每艙最多 3 人，會分 2 間，請 Klook 讓兩位長輩同一間。",icon:"boat"},
-  {cls:"c",nm:"HOTEL de LAGOM",when:"12/24（四）14:00 入住 – 12/26（六）12:00 退房・Executive City View × 2",p:"lagom",shot:"lagom",note:"走路 5 分鐘到火車街，有頂樓泳池和 spa。12/26 可請飯店安排送機。"}
+  {cls:"c",nm:"HOTEL de LAGOM",when:"12/24（四）14:00 入住 – 12/26（六）12:00 退房・Executive City View × 2",p:"lagom",shot:"lagom",note:"走路 5 分鐘到火車街，有頂樓泳池和 spa。12/26 可請飯店安排機場計程車。"}
 ];
 
 const TODO = [
@@ -436,9 +454,9 @@ const TODO = [
   ["t2","問 Klook：12/23 能否改在 LAGOM 上車？12/24 能否直接送回 LAGOM？","盡早"],
   ["t3","預約 12/22 接機車（7 人座）","前 2 週"],
   ["t8","訂位 The East（12/25 11:00 午餐）","前 2 週"],
-  ["t4","訂位 Bếp Prime（12/25 18:15）","前 2 週"],
+  ["t4","訂位 Bếp Prime（12/25 19:30）","前 2 週"],
   ["t5","訂水上木偶戲（12/25 16:10 場次）","前 2 週"],
-  ["t6","請 LAGOM 安排 12/26 14:00 送機","入住時"],
+  ["t6","12/24 check-in 時跟 LAGOM 確認 12/26 13:00–13:30 飯店機場計程車","入住時"],
   ["t9","預約 Orient Spa 火車街分店（12/24 19:45，4 人洗頭）","盡早"],
   ["t7","越南 eSIM／網卡、手機裝好 Grab","出發前"]
 ];
@@ -470,17 +488,11 @@ const addrBox = (pl) => `<div class="addr"><div class="t">${esc(pl.a)}${pl.tel?`
 
 /* ----- day tabs ----- */
 const tabs = document.getElementById("daytabs"), panel = document.getElementById("daypanel");
-tabs.innerHTML = DAYS.map((d,i)=>`<button type="button" role="tab" id="tab-${d.id}" aria-controls="daypanel" aria-selected="false" data-day="${i}">${ICON[d.icon]}<span class="d">${d.tab}</span><span class="w">${d.w}</span></button>`).join("");
+    tabs.innerHTML = DAYS.map((d,i)=>`<button type="button" id="tab-${d.id}" data-day="${i}" aria-label="跳到 ${d.tab}（${d.w}）"><span class="d">${d.tab}</span><span class="w">${d.w}</span></button>`).join("");
 
-function renderDay(i, animate){
-  const d = DAYS[i];
-  tabs.querySelectorAll("button").forEach((b,j)=>{
-    b.setAttribute("aria-selected", j===i ? "true":"false");
-    b.tabIndex = j===i ? 0 : -1;
-  });
-  panel.setAttribute("aria-labelledby","tab-"+d.id);
-  panel.innerHTML = `<article class="card daycard">
-    <div class="dayhead">${ICON[d.icon]}<div><div class="n">${d.n}・${d.tab}（${d.w.slice(1)}）</div><h3>${esc(d.t)}</h3></div></div>
+    function dayCard(d){
+      return `<article class="card daycard" id="day-${d.id}" aria-labelledby="h-${d.id}">
+    <div class="dayhead">${ICON[d.icon]}<div><div class="n">${d.n}・${d.tab}（${d.w.slice(1)}）</div><h3 id="h-${d.id}">${esc(d.t)}</h3></div></div>
     ${(d.shots&&IMG[d.shots[0].k])?`<div class="shots">${d.shots.map(s=>`<figure><a href="#" data-full="${s.k}" aria-label="放大：${esc(s.c)}"><img src="${IMG[s.k]}" alt="${esc(s.c)}"></a><figcaption>${esc(s.c)}</figcaption></figure>`).join("")}</div>`:""}
     ${d.incl?`<div class="incl">郵輪方案包含<ul><li>景點門票、英語／越南語導遊、飯店往返接送</li><li>豪華艙 1 晚，船上午餐、晚餐、早餐、早午餐與茶點</li><li>日出、晨間太極、夜釣小管、卡拉 OK</li></ul>登船時出示 Klook App 裡的 QR Code（4 人需同時兌換）。</div>`:""}
     <ol class="tl">${d.items.map(it=>{
@@ -498,35 +510,43 @@ function renderDay(i, animate){
         ${it.el?`<div class="elder">長輩注意：${esc(it.el)}</div>`:""}
         ${pl?addrBox(pl):""}</li>`;
     }).join("")}</ol>
+    ${d.alt?`<div class="alt"><h4>這天的備案</h4><p class="sub">行程有空檔、或想換口味時再去</p>${d.alt.map(x=>`<div class="row"><div class="nm">${esc(x.n)}${x.tag?`<span class="chip alt-tag">${esc(x.tag)}</span>`:""}</div><div class="note">${esc(x.note)}</div>${x.a?addrBox(x):`<div style="margin-top:8px"><a class="btn map" href="${mapUrl(x.q)}" target="_blank" rel="noopener">地圖</a></div>`}</div>`).join("")}</div>`:""}
     <div class="meals">早 <b>${esc(d.meals[0])}</b>｜午 <b>${esc(d.meals[1])}</b>｜晚 <b>${esc(d.meals[2])}</b><br>住 <b>${esc(d.stay)}</b></div>
   </article>`;
-  try{ localStorage.setItem("hn-day", String(i)); }catch(e){}
-}
-tabs.addEventListener("click", e=>{
-  const b = e.target.closest("button[data-day]"); if(!b) return;
-  renderDay(+b.dataset.day, true);
-});
-tabs.addEventListener("keydown", e=>{
-  if(e.key!=="ArrowRight" && e.key!=="ArrowLeft") return;
-  const cur = [...tabs.children].findIndex(b=>b.getAttribute("aria-selected")==="true");
-  const n = (cur + (e.key==="ArrowRight"?1:-1) + DAYS.length) % DAYS.length;
-  renderDay(n, true); tabs.children[n].focus();
-});
+    }
+    panel.innerHTML = DAYS.map(dayCard).join("");
 
-/* ----- initial day: hash #d1–#d5 > trip date > last viewed ----- */
-(function(){
-  let i = -1;
-  const h = location.hash.match(/^#d([1-5])$/);
-  if(h) i = +h[1]-1;
-  if(i<0){
-    const t=new Date(), ymd=t.getFullYear()*10000+(t.getMonth()+1)*100+t.getDate();
-    if(ymd>=20261222 && ymd<=20261226) i = ymd-20261222;
-  }
-  if(i<0){ try{ const v=localStorage.getItem("hn-day"); if(v!==null) i=+v; }catch(e){} }
-  renderDay(i>=0 && i<5 ? i : 0, false);
-  if(h){ setTimeout(()=>document.getElementById("plan").scrollIntoView(),50); }
-})();
+    function setDay(i){
+      tabs.querySelectorAll("button").forEach((b,j)=>{ if(j===i) b.setAttribute("aria-current","true"); else b.removeAttribute("aria-current"); });
+    }
+    function goDay(i){
+      document.getElementById("day-"+DAYS[i].id).scrollIntoView({block:"start"});
+      setDay(i);
+    }
+    tabs.addEventListener("click", e=>{
+      const b = e.target.closest("button[data-day]"); if(!b) return;
+      goDay(+b.dataset.day);
+    });
+    setDay(0);
+    if("IntersectionObserver" in window){
+      const dio = new IntersectionObserver(es=>{
+        es.forEach(en=>{ if(en.isIntersecting) setDay(DAYS.findIndex(d=>"day-"+d.id===en.target.id)); });
+      },{rootMargin:"-40% 0px -55% 0px"});
+      DAYS.forEach(d=>dio.observe(document.getElementById("day-"+d.id)));
+    }
 
+    /* ----- open on a day: hash #d1–#d5, or today's date during the trip ----- */
+    (function(){
+      let i = -1;
+      const h = location.hash.match(/^#d([1-5])$/);
+      if(h) i = +h[1]-1;
+      if(i<0){
+        const t=new Date(), ymd=t.getFullYear()*10000+(t.getMonth()+1)*100+t.getDate();
+        if(ymd>=20261222 && ymd<=20261226) i = ymd-20261222;
+      }
+      if(i>=0) setTimeout(()=>goDay(i),60);
+    })();
+    
 /* ----- stays ----- */
 document.getElementById("stays").innerHTML = STAYS.map(s=>`<article class="card stay ${s.cls}">
   <div class="top">${ICON[s.icon||"hotel"]}<div><h3>${esc(s.nm)}</h3><div class="when">${esc(s.when)}</div></div></div>
