@@ -225,6 +225,7 @@ footer svg{width:120px;height:auto;display:block;margin:0 auto 6px}
     <li><a href="#maps" data-nav="maps">地圖</a></li>
     <li><a href="#stay" data-nav="stay">住宿</a></li>
     <li><a href="#todo" data-nav="todo">待辦</a></li>
+    <li><a href="#pack" data-nav="pack">行李</a></li>
     <li><a href="#gifts" data-nav="gifts">伴手禮</a></li>
   </ul>
 </nav>
@@ -346,6 +347,14 @@ footer svg{width:120px;height:auto;display:block;margin:0 auto 6px}
       </ul>
     </div>
   </div>
+</section>
+
+<!-- ===== PACK ===== -->
+<section id="pack" aria-labelledby="t-pack">
+  <h2 class="sec" id="t-pack"><svg class="blob" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="12" fill="#F2A497" stroke="#3E3A39" stroke-width="3"/><path d="M12.5 11 v-2.5 h5 v2.5" fill="none" stroke="#3E3A39" stroke-width="2"/><rect x="9" y="11" width="12" height="10" rx="2" fill="#FFFCF6" stroke="#3E3A39" stroke-width="2"/></svg>行李清單</h2>
+  <p class="progress" id="packprog" aria-live="polite"></p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn" type="button" id="packleft" aria-pressed="false">只看未完成</button><button class="btn" type="button" id="packreset">全部清除</button></div>
+  <div class="stack" id="packlist"></div>
 </section>
 
 <!-- ===== GIFTS ===== -->
@@ -642,6 +651,70 @@ tl.querySelectorAll("input").forEach(cb=>{
 });
 updProg();
 
+/* ----- packing list ----- */
+const PACK = [
+ ["一、重要證件與隨身必備","放隨身小包／背包",[
+  ["a1","護照","務必確認有效期限 6 個月以上"],
+  ["a2","越南簽證紙本","建議印 2 份分開收，並拍電子檔存手機"],
+  ["a3","機票與住宿憑證","CI793/CI794 電子機票、La Passion Premium Cau Go、Victory Star Cruise、HOTEL de LAGOM 訂房與機場接送確認單"],
+  ["a4","2 吋大頭照 2 張","落地簽或緊急補辦備用"],
+  ["a5","外幣與卡片","美金大鈔（換越南盾匯率較好）、適量越南盾、海外回饋信用卡（記得開通海外刷卡與預借現金密碼）"],
+  ["a6","網卡／漫遊","越南 SIM 卡（附退卡針）或確認開通 eSIM／國際漫遊"],
+  ["a7","行動電源＋手機充電線","行動電源務必放隨身行李，不可託運"],
+  ["a8","輕便雨具","折疊傘或輕便雨衣，河內與下龍灣偶有陣雨"],
+  ["a9","隨身保溫瓶／水壺、面紙、濕紙巾、乾洗手",""]]],
+ ["二、衣物與鞋款：出發當天穿身上","",[
+  ["b1","薄長袖打底衣 × 1",""],["b2","帽T × 1",""],["b3","防風保暖外套 × 1",""],["b4","百搭長褲 × 1",""],["b5","止滑運動鞋 × 1 雙",""]]],
+ ["二、衣物與鞋款：放行李箱","",[
+  ["c1","薄長袖／排汗發熱衣 × 2～3 件","下龍灣爬梯排汗＋返台抗寒打底"],
+  ["c2","帽T × 1 件",""],
+  ["c3","薄毛衣／中高領針織衫 × 1 件","郵輪與平安夜拍照用"],
+  ["c4","彈性運動休閒褲 × 1 件","Day 2 下龍灣英雄島、驚訝洞必備"],
+  ["c5","備用百搭長褲 × 1 件","可依行李空間決定帶總共 2 條或 3 條"],
+  ["c6","輕羽絨背心 × 1 件（選配）","12/26 返台寒流塞外套裡超保暖"],
+  ["c7","止滑運動鞋（備用第二雙）× 1 雙","驚訝洞地面濕滑，防萬一踩濕"],
+  ["c8","泳衣＋泳帽","郵輪按摩池或水上活動備用"],
+  ["c9","換洗／免洗內衣褲（5 天份）＋睡衣 1 套",""],
+  ["c10","一般襪子 × 4 雙",""]]],
+ ["二、衣物與鞋款：返台抗寒專用袋","放隨身包最上層，12/26 在桃機航廈室內就先穿好！",[
+  ["d1","圍巾",""],["d2","毛帽",""],["d3","口罩",""],["d4","厚襪 × 1～2 雙",""]]],
+ ["三、常備藥品與健康防護","與長輩同行必備",[
+  ["e1","腸胃藥／止瀉藥／益生菌","越南飲食與冰塊容易水土不服"],
+  ["e2","暈船藥／暈車藥","往返下龍灣拉車與搭郵輪接駁小船必備"],
+  ["e3","個人每日慢性病／常備處方藥","務必多帶 2 天份放隨身包"],
+  ["e4","綜合感冒藥、退燒止痛藥、喉糖",""],
+  ["e5","酸痛貼布／舒緩藥膏","下龍灣爬階梯與市區步行舒緩用"],
+  ["e6","OK 繃、防蚊液","下龍灣與河內綠地多"]]],
+ ["四、3C 充電與日常盥洗","",[
+  ["f1","手機充電器、手錶充電器","Garmin 充電線別忘了！"],
+  ["f2","萬用轉接頭","越南多為雙圓孔或雙扁孔，電壓 220V，確認充電器支援 100–240V"],
+  ["f3","牙刷、牙膏","部分環保旅宿與郵輪不主動提供"],
+  ["f4","洗面乳、保養品、護唇膏、護手霜","天氣乾涼＋冷氣房保濕"],
+  ["f5","防曬乳、太陽眼鏡","白天出太陽或郵輪甲板反光強"],
+  ["f6","摺疊購物袋＋夾鏈袋／塑膠袋","購物袋裝伴手禮；夾鏈袋／塑膠袋裝濕泳衣或髒衣服"]]]
+];
+const pkl = document.getElementById("packlist"), pkLeft = document.getElementById("packleft"), pkReset = document.getElementById("packreset");
+pkl.innerHTML = PACK.map(([t,s,r])=>`<article><h3 style="font-size:18px;margin-bottom:8px">${esc(t)} <span class="when" style="font-size:14px;color:var(--muted)"></span></h3>${s?`<p class="sec-sub" style="margin:0 0 8px">${esc(s)}</p>`:""}<ul class="card todo">${r.map(([id,b,n])=>`<li><input type="checkbox" id="pk-${id}"><label for="pk-${id}"><span class="x">${esc(b)}</span>${n?`<span class="w">${esc(n)}</span>`:""}</label></li>`).join("")}</ul></article>`).join("");
+const pkAll = [...pkl.querySelectorAll("input")];
+let pkUndo = null;
+function updPack(){
+  const only = pkLeft.getAttribute("aria-pressed")==="true", n = pkAll.filter(c=>c.checked).length;
+  document.getElementById("packprog").textContent = n===pkAll.length ? "全部打包完成，一路順風！" : `已打包 ${n} / ${pkAll.length} 項`;
+  pkAll.forEach(c=>{ c.closest("li").hidden = only && c.checked; });
+  pkl.querySelectorAll("article").forEach(a=>{ const k=a.querySelectorAll("input").length, d=a.querySelectorAll("input:checked").length; a.querySelector(".when").textContent=`${d} / ${k}`; a.hidden = only && d===k; });
+  pkReset.textContent = pkUndo ? "復原" : "全部清除";
+}
+function savePack(){ pkAll.forEach(c=>{ try{ localStorage.setItem("hn-"+c.id, c.checked?"1":"0"); }catch(e){} }); updPack(); }
+pkAll.forEach(c=>{ try{ c.checked = localStorage.getItem("hn-"+c.id)==="1"; }catch(e){} });
+pkl.addEventListener("change",()=>{ pkUndo=null; savePack(); });
+pkLeft.addEventListener("click",()=>{ const on=pkLeft.getAttribute("aria-pressed")!=="true"; pkLeft.setAttribute("aria-pressed",on); pkLeft.style.background=on?"var(--yellow)":""; updPack(); });
+pkReset.addEventListener("click",()=>{
+  if(pkUndo){ pkAll.forEach(c=>{ c.checked=pkUndo.includes(c.id); }); pkUndo=null; }
+  else { const on=pkAll.filter(c=>c.checked).map(c=>c.id); if(!on.length) return; pkUndo=on; pkAll.forEach(c=>{ c.checked=false; }); }
+  savePack();
+});
+updPack();
+
 /* ----- gifts & backup ----- */
 document.getElementById("giftlist").innerHTML = GIFTS.map(([g,d,w])=>`<div class="gift"><span class="g">${esc(g)}</span><span class="d">${esc(d)}</span><span class="w"><span class="chip souv">${esc(w)}</span></span></div>`).join("");
 document.getElementById("backup").innerHTML = BACKUP.map(b=>`<div class="row"><div class="name" style="margin:0">${esc(b.n)}</div><div class="note" style="margin:0">${esc(b.note)}</div><div><a class="btn map" href="${mapUrl(b.q)}" target="_blank" rel="noopener">地圖</a></div></div>`).join("");
@@ -693,7 +766,7 @@ if("IntersectionObserver" in window){
   const io = new IntersectionObserver(es=>{
     es.forEach(en=>{ if(en.isIntersecting) setOn(en.target.id); });
   },{rootMargin:"-35% 0px -60% 0px"});
-  ["home","flight","plan","maps","stay","todo","gifts"].forEach(id=>io.observe(document.getElementById(id)));
+  ["home","flight","plan","maps","stay","todo","pack","gifts"].forEach(id=>io.observe(document.getElementById(id)));
 }
 </script>
 
