@@ -212,6 +212,38 @@ footer svg{width:120px;height:auto;display:block;margin:0 auto 6px}
   .gifts{grid-template-columns:1fr}
   .pass .code{font-size:28px}
 }
+
+/* ---------- money ---------- */
+#mn-top{margin-top:14px;padding:16px 18px;background:var(--water-t)}
+#mn-left{font-size:36px;line-height:1.15;font-variant-numeric:tabular-nums}
+#mn-top p,#mn-form p{margin:0;font-size:14px;color:var(--muted)}
+#mn-w{display:grid;gap:8px;margin:14px 0 8px}
+#mn-w button{font:inherit;color:var(--ink);text-align:start;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:9px 12px;background:var(--card);border:2.5px solid var(--ink);border-radius:var(--r-mid);cursor:pointer}
+#mn-w button[aria-pressed=true]{background:var(--yellow)}
+#mn-w b,#mn-list b{font-weight:400;font-size:17px;overflow-wrap:anywhere}
+#mn-w .v{font-size:17px;font-variant-numeric:tabular-nums}
+#mn-w small{grid-column:1/-1;font-size:13px;line-height:1.5}
+#mn-w .bar{grid-column:1/-1;height:12px;border:2px solid var(--ink);border-radius:999px;background:var(--card);overflow:hidden}
+#mn-w .bar i{display:block;height:100%;background:var(--coral)}
+#mn-form{margin-top:16px;padding:16px 18px;background:var(--coral-t);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;scroll-margin-top:calc(var(--nav-h) + env(safe-area-inset-top,0px) + 12px)}
+#mn-form h3{font-size:19px}
+#mn-form .full{grid-column:1/-1}
+#mn-form label{display:grid;gap:3px;font-size:14px;align-content:start}
+#mn-form input{font:inherit;font-size:16px;color:var(--ink);width:100%;min-width:0;height:48px;padding:0 12px;border:2.5px solid var(--ink);border-radius:var(--r-sm);background:var(--card);-webkit-appearance:none;appearance:none}
+#mn-form .amt{display:flex;gap:8px}#mn-form .amt input{flex:1;font-size:21px}
+#money .btn{min-height:44px}
+#mn-save{background:var(--green);font-size:17px}
+#mn-edit{display:flex;gap:10px}#mn-edit .btn{flex:1}
+#mn-msg:empty{display:none}
+#mn-msg button{margin-inline-start:8px}
+#mn-rec{margin-top:16px;padding:14px 18px}
+#mn-rec .h{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#mn-rec h3{font-size:19px}
+#mn-list{list-style:none;margin:6px 0 0;padding:0}
+#mn-list button{font:inherit;color:var(--ink);width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;text-align:start;background:none;border:0;border-bottom:2px dashed var(--ink);padding:10px 0;cursor:pointer}
+#mn-list li:last-child button{border-bottom:0}
+#mn-list small{font-size:13px;color:var(--muted)}#mn-list .r{text-align:end}
+#mn-empty{margin:8px 0 0;font-size:14px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -222,6 +254,7 @@ footer svg{width:120px;height:auto;display:block;margin:0 auto 6px}
     <li><a href="#home" data-nav="home">首頁</a></li>
     <li><a href="#flight" data-nav="flight">航班</a></li>
     <li><a href="#plan" data-nav="plan">行程</a></li>
+    <li><a href="#money" data-nav="money">記帳</a></li>
     <li><a href="#maps" data-nav="maps">地圖</a></li>
     <li><a href="#stay" data-nav="stay">住宿</a></li>
     <li><a href="#todo" data-nav="todo">待辦</a></li>
@@ -297,6 +330,12 @@ footer svg{width:120px;height:auto;display:block;margin:0 auto 6px}
   <h2 class="sec" id="t-plan"><svg class="blob" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="12" fill="#F6D27A" stroke="#3E3A39" stroke-width="3"/><path d="M15 9 v7 l4 3" fill="none" stroke="#3E3A39" stroke-width="2.5" stroke-linecap="round"/></svg>每日行程</h2>
   <nav class="days" aria-label="跳到某一天" id="daytabs"></nav>
   <div id="daypanel"></div>
+</section>
+
+<!-- ===== MONEY ===== -->
+<section id="money" aria-labelledby="t-money">
+  <h2 class="sec" id="t-money"><svg class="blob" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="12" fill="#B9DAA5" stroke="#3E3A39" stroke-width="3"/><rect x="8" y="11" width="14" height="9" rx="1.5" fill="#FFFCF6" stroke="#3E3A39" stroke-width="2"/><circle cx="15" cy="15.5" r="2" fill="#F2A497" stroke="#3E3A39" stroke-width="1.5"/></svg>記帳</h2>
+  <div id="mn"></div>
 </section>
 
 <!-- ===== MAPS ===== -->
@@ -766,7 +805,99 @@ if("IntersectionObserver" in window){
   const io = new IntersectionObserver(es=>{
     es.forEach(en=>{ if(en.isIntersecting) setOn(en.target.id); });
   },{rootMargin:"-35% 0px -60% 0px"});
-  ["home","flight","plan","maps","stay","todo","pack","gifts"].forEach(id=>io.observe(document.getElementById(id)));
+  ["home","flight","plan","money","maps","stay","todo","pack","gifts"].forEach(id=>io.observe(document.getElementById(id)));
+}
+</script>
+
+<script>
+{
+const $=i=>document.getElementById('mn-'+i),RATE=770;
+const W=[{id:'jia',n:'佳',v:10100000,d:'50 張 200,000 ＋ 100,000'},{id:'yun',n:'雲',v:4000000,d:'20 張 200,000'},{id:'ba',n:'爸',v:4000000,d:'20 張 200,000'},{id:'ma',n:'媽',v:4000000,d:'20 張 200,000'},{id:'free',n:'爸媽自由金',v:1000000,d:'5 張 200,000'}];
+const TOTAL=W.reduce((a,w)=>a+w.v,0);
+const fmt=n=>Math.round(n).toLocaleString('en-US'),twd=n=>'約 '+fmt(n/RATE)+' 台幣';
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const num=()=>+$('amt').value.replace(/\D/g,'')||0;
+let rows=[],sel='jia',all=false,editId=null,newId=null,dateSet=false,db=null,state='load',busy=false;
+try{const s=localStorage.getItem('hn-wallet');if(W.some(w=>w.id===s))sel=s}catch{}
+const name=id=>W.find(w=>w.id===id)?.n||'';
+const el=(t,x,c)=>{const e=document.createElement(t);e.textContent=x;if(c)e.className=c;return e};
+
+document.getElementById('mn').innerHTML=`<div class="card" id="mn-top"><p>越南盾還剩</p><div id="mn-left"></div><p id="mn-sum"></p><div id="mn-w">${W.map(w=>`<button type="button" data-w="${w.id}"><b>${w.n}</b><span class="v"></span><div class="bar"><i></i></div><small></small></button>`).join('')}</div><p>紀錄只存在這支手機的這個瀏覽器，不會和其他人同步。清除瀏覽資料會一起刪掉。</p><p>點名字切換要記誰的帳。換匯：30,000 台幣 × 770 = 23,100,000 盾</p></div>
+<form class="card" id="mn-form" autocomplete="off"><h3 class="full" id="mn-who"></h3>
+<label class="full" for="mn-amt">金額（越南盾）<span class="amt"><input id="mn-amt" inputmode="numeric" placeholder="0"><button type="button" class="btn" id="mn-k">加 000</button></span></label><p class="full" id="mn-tw"></p>
+<label for="mn-item">項目<input id="mn-item" maxlength="60" placeholder="例如：河粉"></label><label for="mn-date">日期<input id="mn-date" type="date"></label>
+<button class="btn full" id="mn-save"></button><div id="mn-edit" class="full" hidden><button type="button" class="btn" id="mn-cancel">取消修改</button><button type="button" class="btn" id="mn-del">刪除這筆</button></div><p id="mn-msg" class="full" role="status"></p></form>
+<div class="card" id="mn-rec"><div class="h"><h3 id="mn-rt"></h3><button type="button" class="btn" id="mn-all"></button></div><ul id="mn-list"></ul><p id="mn-empty"></p></div>`;
+
+function draw(){
+  let spent=0;
+  for(const b of $('w').children){
+    const w=W.find(x=>x.id===b.dataset.w),s=rows.filter(r=>r.w===w.id).reduce((a,r)=>a+r.amt,0),l=w.v-s;spent+=s;
+    b.setAttribute('aria-pressed',w.id===sel);
+    b.querySelector('.v').textContent=l<0?'超支 '+fmt(-l):fmt(l);
+    b.querySelector('i').style.width=Math.max(0,l)/w.v*100+'%';
+    b.querySelector('small').textContent=(l<0?'':twd(l)+'，')+(s?'已花 '+fmt(s):'拿到 '+w.d);
+  }
+  $('left').textContent=fmt(TOTAL-spent);
+  $('sum').textContent=twd(TOTAL-spent)+(spent?'，已花 '+fmt(spent)+' 盾':'');
+  $('who').textContent=(editId?'修改這筆：':'記一筆：')+name(sel);
+  $('save').textContent=editId?'存下修改':'存下這筆';$('edit').hidden=!editId;
+  $('rt').textContent=all?'全部紀錄':name(sel)+'的紀錄';$('all').textContent=all?'只看'+name(sel):'看全部';
+  const L=rows.filter(r=>all||r.w===sel).sort((a,b)=>b.date.localeCompare(a.date)||b.ts-a.ts);
+  $('list').replaceChildren(...L.map(r=>{
+    const li=document.createElement('li'),b=document.createElement('button');b.type='button';
+    b.append(el('b',r.item||'（沒寫項目）'),el('b',fmt(r.amt),'r'),el('small',r.date.slice(5).replace('-','/')+(all?'　'+name(r.w):'')+'　點一下可修改'),el('small',twd(r.amt),'r'));
+    b.onclick=()=>{editId=r.id;sel=r.w;$('amt').value=fmt(r.amt);$('item').value=r.item;$('date').value=r.date;dateSet=true;conv();say('');draw();$('form').scrollIntoView()};
+    li.append(b);return li}));
+  $('empty').hidden=L.length>0;
+  $('empty').textContent=state==='load'?'讀取中…':state==='bad'?'這個瀏覽器不能儲存紀錄，請關閉無痕模式後再試。':'還沒有紀錄，在上面填第一筆。';
+}
+const conv=()=>{$('tw').textContent=twd(num())};
+function say(t,undo){$('msg').textContent=t;if(undo){const b=el('button','復原','btn');b.type='button';b.onclick=undo;$('msg').append(b)}}
+function reset(){editId=newId=null;dateSet=false;$('amt').value='';$('item').value='';$('date').value=today();conv()}
+const limit=p=>Promise.race([p,new Promise((_,n)=>setTimeout(()=>n(new Error('timeout')),12000))]);
+async function run(f,ok,undo){
+  if(busy)return;if(!db){say('這個瀏覽器不能儲存紀錄，請關閉無痕模式後再試。');return}
+  busy=true;$('save').disabled=true;say('儲存中…');
+  try{await limit(f());ok();say(undo?'已刪除。':'已存好。',undo)}
+  catch{say('沒有存成功，填的內容還在，請再按一次。')}
+  busy=false;$('save').disabled=false;draw();
+}
+const put=r=>{const{id,...d}=r;return db.doc('expenses/'+id).set(d)};
+const local=r=>{rows=rows.filter(x=>x.id!==r.id).concat(r)};
+
+$('w').onclick=e=>{const b=e.target.closest('button');if(!b)return;sel=b.dataset.w;try{localStorage.setItem('hn-wallet',sel)}catch{}draw()};
+$('amt').oninput=()=>{const n=num();$('amt').value=n?fmt(n):'';conv()};
+$('k').onclick=()=>{const n=num();if(n&&n<1e8){$('amt').value=fmt(n*1000);conv()}$('amt').focus()};
+$('date').oninput=()=>{dateSet=true};
+$('all').onclick=()=>{all=!all;draw()};
+$('cancel').onclick=()=>{reset();say('');draw()};
+$('del').onclick=()=>{const r=rows.find(x=>x.id===editId);if(!r)return;
+  run(()=>db.doc('expenses/'+r.id).delete(),()=>{rows=rows.filter(x=>x.id!==r.id);reset()},()=>run(()=>put(r),()=>local(r)))};
+$('form').onsubmit=e=>{e.preventDefault();
+  if(!num()){say('請先填金額。');$('amt').focus();return}
+  const old=rows.find(x=>x.id===editId);
+  newId??=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+  const r={id:editId||newId,w:sel,item:$('item').value.trim(),amt:num(),date:dateSet&&$('date').value||today(),ts:old?old.ts:Date.now()};
+  run(()=>put(r),()=>{local(r);reset()})};
+addEventListener('visibilitychange',()=>{if(!document.hidden&&!dateSet)$('date').value=today()});
+addEventListener('claude:export',e=>e.detail.setRows('#mn-list',rows.map(r=>({日期:r.date,誰:name(r.w),項目:r.item,越南盾:r.amt}))));
+
+function start(d){
+  $('date').value=today();
+  if(d&&d.sel){sel=d.sel;all=d.all;editId=d.editId;newId=d.newId;dateSet=d.dateSet;$('amt').value=d.amt;$('item').value=d.item;if(dateSet)$('date').value=d.date}
+  conv();draw();
+}
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({sel,all,editId,newId,dateSet,amt:$('amt').value,item:$('item').value,date:$('date').value}));
+start();if(hot?.ready)hot.ready(start);else if(hot?.data)start(hot.data);
+
+const KEY='hn-money';
+const load=()=>{const v=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(v)?v:[]};
+const save=v=>localStorage.setItem(KEY,JSON.stringify(v));
+db={doc:p=>{const id=p.split('/')[1];return{set:async d=>save(load().filter(x=>x.id!==id).concat({id,...d})),delete:async()=>save(load().filter(x=>x.id!==id))}}};
+const pull=()=>{try{rows=load();state='ok'}catch{db=null;state='bad'}draw()};
+pull();addEventListener('storage',e=>{if(e.key===KEY)pull()});
 }
 </script>
 
