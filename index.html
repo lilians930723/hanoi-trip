@@ -452,6 +452,7 @@ const P = {
   dackim:{n:"Bún Chả Đắc Kim",a:"1 P. Hàng Mành, Hàng Gai, Hoàn Kiếm, Hà Nội",tel:"024 3828 7060",q:"Bún Chả Đắc Kim, 1 Hàng Mành, Hà Nội"},
   pizza:{n:"Pizza 4P's Bảo Khánh",a:"11B Ngõ Bảo Khánh, Hàng Trống, Hoàn Kiếm, Hà Nội",tel:"訂位 1900 6043",q:"Pizza 4P's Bảo Khánh, Hà Nội"},
   bm25:{n:"Bánh Mì 25",a:"25 P. Hàng Cá, Hàng Đào, Hoàn Kiếm, Hà Nội",q:"Bánh Mì 25, 25 Hàng Cá, Hà Nội"},
+  vincom:{n:"Vincom Center Bà Triệu",a:"191 Bà Triệu, Hai Bà Trưng, Hà Nội",q:"Vincom Center Bà Triệu, 191 Bà Triệu, Hà Nội"},
   wmlnd:{n:"WinMart+ Lý Nam Đế",a:"95 Lý Nam Đế, Hoàn Kiếm, Hà Nội",q:"WinMart+ 95 Lý Nam Đế, Hà Nội"},
   nightmkt:{n:"週末夜市（Hàng Đào → 同春市場）",a:"Phố Hàng Đào, Hoàn Kiếm, Hà Nội",q:"Chợ đêm phố cổ Hà Nội, Hàng Đào"},
   orient:{n:"Orient Spa（火車街分店）",a:"36 Phùng Hưng, Hoàn Kiếm, Hà Nội",tel:"分店 +84 916 903 499｜WhatsApp +84 977 903 499",q:"Orient Spa, 36 Phùng Hưng, Hà Nội"},
@@ -515,7 +516,8 @@ const DAYS = [
    {tm:"17:00",nm:"點心時間：MBAKES 可麗餅",note:"在還劍湖旁的 Đinh Tiên Hoàng 街。想喝蛋咖啡可以上樓去 Cafe Đinh（要爬窄樓梯，長輩可以在樓下等）",p:"mbakes",k:"meal",tags:[["flex","彈性可調整"]],go:["grab","Grab 15 分"]},
    {tm:"18:00",nm:"週末夜市・還劍湖步行街",note:"12/25 是週五，剛好有開。週末夜市：週五到週日約 18:00–23:00（有些資料寫到 24:00），從 Hàng Đào 街往北一路到同春市場。還劍湖步行街：週五 19:00 開始封街。長輩累了可以先回飯店",p:"nightmkt",go:["walk","步行"]},
    {tm:"19:30",nm:"晚餐 Bếp Prime",note:"逛完夜市往西回到飯店這一區吃晚餐。推鴿肉菇類火鍋、鍋巴配主廚沾醬。聖誕夜一定要訂位（訂 19:30）",p:"bep",k:"meal",pick:1,tags:[["mi","米其林"],["book","要訂位"]],go:["grab","Grab 10 分"]},
-   {tm:"21:00",nm:"伴手禮③ 飯店旁超市掃貨",note:"當天最後一站，買完直接走回飯店打包。食品類一次買齊：G7 咖啡、帶皮腰果、果乾、榴槤餅、綠豆糕、胡椒粒、燕窩飲。營業到 22:00。這間是小型超市，品項不夠的話改去 Hàng Bạc 的 WinMart（76 P. Hàng Bạc）",p:"wmlnd",k:"shop",tags:[["souv","伴手禮"]],go:["grab","Grab 5 分"]}
+   {tm:"20:45",nm:"Vincom Center Bà Triệu 購物中心",note:"晚餐後去逛，平日營業到 22:00。逛完再搭 Grab 回飯店旁的超市",p:"vincom",k:"shop",go:["grab","Grab 約 10 分"]},
+   {tm:"21:40",nm:"伴手禮③ 飯店旁超市掃貨",note:"當天最後一站，超市 22:00 關門，時間比較趕，買完直接走回飯店打包。食品類一次買齊：G7 咖啡、帶皮腰果、果乾、榴槤餅、綠豆糕、胡椒粒、燕窩飲。營業到 22:00。這間是小型超市，品項不夠的話改去 Hàng Bạc 的 WinMart（76 P. Hàng Bạc）",p:"wmlnd",k:"shop",tags:[["souv","伴手禮"]],go:["grab","Grab 約 10 分"]}
   ]},
  {id:"d5",tab:"12/26",w:"週六",icon:"pagoda",n:"DAY 5",t:"鎮國寺・西湖・返台",stay:"—（搭機返台）",meals:["—","Bún Chả Đắc Kim 或 Pizza 4P's","飛機上"],
   alt:[{"n": "巴亭廣場・胡志明陵寢", "note": "景點備案。在飯店往鎮國寺的路上，要去的話排在鎮國寺之前。陵寢只在週二、四、六、日 08:00–11:00 開放，12/26 是週六有開。排隊太久就在廣場拍照。服裝不能露肩、不能穿短褲短裙", "a": "2 Hùng Vương, Ba Đình, Hà Nội", "q": "Lăng Chủ tịch Hồ Chí Minh, Hà Nội", "tag": "景點"}, {"n": "一柱寺（Chùa Một Cột）", "note": "景點備案。就在胡志明陵寢旁邊，可以跟陵寢一起逛，一樣排在鎮國寺之前", "a": "P. Chùa Một Cột, Đội Cấn, Ba Đình, Hà Nội", "q": "Chùa Một Cột, Hà Nội", "tag": "景點"}, {"n": "Bún chả 74 Hàng Quạt", "note": "午餐備案。老城區小巷裡的烤肉米線，只開 10:00–14:00。座位在巷子裡比較簡陋，腸胃敏感的人要小心", "a": "74 Hàng Quạt, Hoàn Kiếm, Hà Nội", "q": "Bún chả 74 Hàng Quạt, Hà Nội", "tag": "午餐"}, {"n": "Hong Hoai's Restaurant", "note": "午餐備案。推越南煎餅，店員會幫忙剪開，用米紙包生菜一起吃。炸春捲也不錯", "a": "20 Bát Đàn, Hoàn Kiếm, Hà Nội", "q": "Hong Hoai's Restaurant, 20 Bát Đàn, Hà Nội", "tel": "0915 033 556", "tag": "午餐"}, {"n": "Kem Caramen Dương Hoa", "note": "老字號焦糖布丁，一份約 7,000 越南盾。座位是塑膠矮凳，長輩坐不慣可以外帶", "a": "29 Hàng Than, Ba Đình, Hà Nội", "q": "Kem Caramen Dương Hoa, 29 Hàng Than, Hà Nội", "tag": "甜點"}],
@@ -648,7 +650,8 @@ const ROUTES = [
   {d:"12/25（五）",t:"河內精華一日",segs:[
     {st:"早上：飯店 → 咖啡 → 午餐",tm:"07:30–12:15",s:["lagom","xofa","east"]},
     {st:"下午：午休 → 皇城 → 蛋咖啡",tm:"12:15–15:30",s:["east","lagom","citadel","lerma"]},
-    {st:"傍晚到晚上：點心 → 夜市 → 晚餐 → 超市",tm:"17:00–21:30",s:["lerma","mbakes","nightmkt","bep","wmlnd"]}]},
+    {st:"傍晚：點心 → 夜市 → 晚餐",tm:"17:00–20:30",s:["lerma","mbakes","nightmkt","bep"]},
+    {st:"晚上：Vincom 購物中心 → 超市",tm:"20:45–22:00",s:["bep","vincom","wmlnd"]}]},
   {d:"12/26（六）",t:"鎮國寺・返台",segs:[
     {st:"飯店 → 鎮國寺 → 法國麵包 → 午餐",tm:"09:00–12:15",s:["lagom","tranquoc","bm25","dackim"]},
     {st:"午餐 → 飯店拿行李 → 機場",tm:"12:30–14:30",s:["dackim","lagom","han"]}]}
